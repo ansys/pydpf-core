@@ -2474,10 +2474,6 @@ def _load_api(path):
 		dll.FieldsContainer_setField.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
 		dll.FieldsContainer_setField.restype = None
 
-	if hasattr(dll, "FieldsContainer_GetScoping"):
-		dll.FieldsContainer_GetScoping.argtypes = (ctypes.c_void_p, ctypes.c_int32, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
-		dll.FieldsContainer_GetScoping.restype = ctypes.POINTER(ctypes.c_int32)
-
 	if hasattr(dll, "FieldsContainer_numFields"):
 		dll.FieldsContainer_numFields.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
 		dll.FieldsContainer_numFields.restype = ctypes.c_int32
@@ -3434,10 +3430,6 @@ def _load_api(path):
 	if hasattr(dll, "PropertyField_GetDataPointer"):
 		dll.PropertyField_GetDataPointer.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
 		dll.PropertyField_GetDataPointer.restype = ctypes.POINTER(ctypes.c_int32)
-
-	if hasattr(dll, "PropertyField_GetScoping"):
-		dll.PropertyField_GetScoping.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
-		dll.PropertyField_GetScoping.restype = ctypes.POINTER(ctypes.c_int32)
 
 	if hasattr(dll, "PropertyField_GetEntityData"):
 		dll.PropertyField_GetEntityData.argtypes = (ctypes.c_void_p, ctypes.c_int32, ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_int32), ctypes.POINTER(ctypes.c_wchar_p), )
