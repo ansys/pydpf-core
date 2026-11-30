@@ -92,7 +92,7 @@ doc = [
   "imageio==2.38.0",
   "imageio-ffmpeg==0.8.1",
   "jupyter_sphinx==0.5.3",
-  "pdf2image==1.17.0",
+  "pdf2image==1.17.1",
   "nbsphinx==0.9.8",
   "pypandoc==1.17",
   "pytest-sphinx==0.7.1",
