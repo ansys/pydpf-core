@@ -12,7 +12,7 @@ exclude: >
 repos:
 
 -   repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: v0.17.5
+    rev: v0.17.6
     hooks:
     -   id: ruff
         args: [--fix]
@@ -32,12 +32,12 @@ repos:
     -   id: requirements-txt-fixer
 
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.9
+    rev: 0.13.10
     hooks:
     -   id: uv-lock
 
 -   repo: https://github.com/ansys/pre-commit-hooks
-    rev: v0.8.1
+    rev: v0.8.4
     hooks:
     -   id: add-license-headers
         args:
