@@ -12,39 +12,39 @@ exclude: >
 repos:
 
 -   repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: v0.17.6
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
     hooks:
     -   id: ruff
         args: [--fix]
     -   id: ruff-format
 
 -   repo: https://github.com/codespell-project/codespell
-    rev: v2.4.3
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
     hooks:
     -   id: codespell
         args: ["--ignore-words=./doc/styles/config/vocabularies/ANSYS/accept.txt"]
 
 -   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
     hooks:
     -   id: check-merge-conflict
     -   id: debug-statements
     -   id: requirements-txt-fixer
 
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.10
+    rev: 81f5f4cd875cc74ecfdfae601ae47d3fd200ad8d  # frozen: 0.13.10
     hooks:
     -   id: uv-lock
 
 -   repo: https://github.com/ansys/pre-commit-hooks
-    rev: v0.8.4
+    rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
     hooks:
     -   id: add-license-headers
         args:
         -   --start_year=2020
 
 -   repo: https://github.com/PyCQA/bandit
-    rev: 1.9.4
+    rev: 92ae8b82fb422a639f0ed8d99e96cea769594e08  # frozen: 1.9.4
     hooks:
     -   id: bandit
         args: [-o=info_bandit.txt, -f=txt]
@@ -52,6 +52,6 @@ repos:
 
 # this validates our github workflow files
 -   repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
     hooks:
     -   id: check-github-workflows
