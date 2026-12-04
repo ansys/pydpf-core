@@ -514,16 +514,16 @@ wheels = [
 
 [[package]]
 name = "ansys-tools-visualization-interface"
-version = "0.14.1"
+version = "0.14.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyvista", extra = ["jupyter"] },
     { name = "trame-router" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0f/c7/8b3b485b17267990e2e9b0c490fdf910a1def16b7320dcc22c5cf0bcb6fe/ansys_tools_visualization_interface-0.14.1.tar.gz", hash = "sha256:106a152d0a5bc50de810a80c1ba6365b680e806d1905f7368e2da0d8edf776ae", size = 379068, upload-time = "2026-09-25T15:27:35.264Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/77/951da92e5547727c2b3745b1d6eeb7760151f3920ed95d664270aeb6177c/ansys_tools_visualization_interface-0.14.2.tar.gz", hash = "sha256:6f41c8a1d61cf1a76b89bae5877031492d0ca90184e80504b6bc8e60d5b41be5", size = 379068, upload-time = "2026-11-30T09:57:55.298Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/17/ddf798d0d9ff4e6e2aec625b490b7ef805fde341e86098426fceb7a9f9af/ansys_tools_visualization_interface-0.14.1-py3-none-any.whl", hash = "sha256:7c768781ac86b338822c62cc69c78ae083c3234466c53c6fb2a7ddde7ce0f885", size = 464825, upload-time = "2026-09-25T15:27:33.344Z" },
+    { url = "https://files.pythonhosted.org/packages/24/27/d77bec00551c93898edc1319bf1a8c8fc3e448f6de5b94ddd5ac7cefe8b5/ansys_tools_visualization_interface-0.14.2-py3-none-any.whl", hash = "sha256:de9dabceb005bba4adb41001b1f0c3bb8680c87b74adc1bfd283b79cdd6b5b1d", size = 464822, upload-time = "2026-11-30T09:57:53.738Z" },
 ]
 
 [[package]]
