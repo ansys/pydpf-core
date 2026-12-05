@@ -24,19 +24,24 @@ class amplitude_fc(Operator):
     modulus <https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers>`__
     (amplitude) :math:`\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}` for each
     complex-valued field pair in the input fields container, where pairs are
-    matched by complex label. If no imaginary part is found for a real
-    field, that real field is returned unchanged.
+    matched by complex label. If the input fields container has no complex
+    label (i.e. it contains only real fields), the input is returned
+    unchanged. If no imaginary part is found for a real field, that real
+    field is returned unchanged.
 
 
     Inputs
     ------
     fields_container: FieldsContainer
-        Complex-valued fields container with paired real (complex label 0) and imaginary (complex label 1) fields.
+        Fields container with paired real (complex label 0) and imaginary (complex label 1) fields. A fields container without a complex label is accepted and returned unchanged.
 
     Outputs
     -------
     fields_container: FieldsContainer
-        Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$, carrying the unit of the real input field.
+
+        Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$,
+        carrying the unit of the real input field. If the input has no complex label, the input fields container is returned unchanged.
+
 
     Examples
     --------
@@ -75,8 +80,10 @@ class amplitude_fc(Operator):
 modulus <https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers>`__
 (amplitude) :math:`\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}` for each
 complex-valued field pair in the input fields container, where pairs are
-matched by complex label. If no imaginary part is found for a real
-field, that real field is returned unchanged.
+matched by complex label. If the input fields container has no complex
+label (i.e. it contains only real fields), the input is returned
+unchanged. If no imaginary part is found for a real field, that real
+field is returned unchanged.
 """
         spec = Specification(
             description=description,
@@ -85,7 +92,7 @@ field, that real field is returned unchanged.
                     name="fields_container",
                     type_names=["fields_container"],
                     optional=False,
-                    document=r"""Complex-valued fields container with paired real (complex label 0) and imaginary (complex label 1) fields.""",
+                    document=r"""Fields container with paired real (complex label 0) and imaginary (complex label 1) fields. A fields container without a complex label is accepted and returned unchanged.""",
                 ),
             },
             map_output_pin_spec={
@@ -93,7 +100,10 @@ field, that real field is returned unchanged.
                     name="fields_container",
                     type_names=["fields_container"],
                     optional=False,
-                    document=r"""Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$, carrying the unit of the real input field.""",
+                    document=r"""
+Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$,
+carrying the unit of the real input field. If the input has no complex label, the input fields container is returned unchanged.
+""",
                 ),
             },
         )
@@ -166,7 +176,7 @@ class InputsAmplitudeFc(_Inputs):
     def fields_container(self) -> Input[FieldsContainer]:
         r"""Allows to connect fields_container input to the operator.
 
-        Complex-valued fields container with paired real (complex label 0) and imaginary (complex label 1) fields.
+        Fields container with paired real (complex label 0) and imaginary (complex label 1) fields. A fields container without a complex label is accepted and returned unchanged.
 
         Returns
         -------
@@ -207,7 +217,10 @@ class OutputsAmplitudeFc(_Outputs):
     def fields_container(self) -> Output[FieldsContainer]:
         r"""Allows to get fields_container output of the operator
 
-        Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$, carrying the unit of the real input field.
+
+        Fields container with amplitude fields $\sqrt{\mathrm{Re}[i]^2 + \mathrm{Im}[i]^2}$,
+        carrying the unit of the real input field. If the input has no complex label, the input fields container is returned unchanged.
+
 
         Returns
         -------
