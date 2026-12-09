@@ -46,8 +46,7 @@ graphics = [
     "ansys-tools-visualization-interface>=0.13.0",
     "vtk!=9.4.0",
     # Animations
-    "imageio",
-    "imageio==2.38.0"
+    "imageio>=2.38.0",
 ]
 
 plotting = [
