@@ -204,7 +204,7 @@ wheels = [
 
 [[package]]
 name = "ansys-dpf-core"
-version = "0.16.2.dev0"
+version = "0.16.4.dev0"
 source = { editable = "." }
 default-groups = []
 dependencies = [
