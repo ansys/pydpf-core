@@ -1,4 +1,3 @@
-from black.handle_ipynb_magics import _get_str_args
 from ansys.dpf.gate.generated import operator_abstract_api
 from ansys.dpf.gate import errors, grpc_stream_helpers
 import numpy as np
