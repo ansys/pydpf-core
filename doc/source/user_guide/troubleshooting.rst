@@ -6,16 +6,57 @@ Troubleshooting
 This page explains how to resolve the most common issues encountered when
 using PyDPF-Core. It also includes suggestions for improving scripts.
 
+.. _user_guide_troubleshooting_gcc12:
+
 GCC 12 dependencies
 --------------------
-On Linux, starting a Python process that imports ``pydpf-core`` or starting a DPF server can
-require GCC 12. On systems whose default GCC version is older than GCC 12, set ``LD_PRELOAD``
-before starting Python or the DPF server. For a standalone DPF server installation, use
-``/path/to/standalone/ansys/dpf/server_2027_1_pre0/aisol/lib/linx64/libgcc_s.so.1``. For an
-Ansys unified installation, use ``/path/to/unified/aisol/lib/linx64/libgcc_s.so.1``. This is
-especially known to be required for the ``Ans.Dpf.CFF`` plugin. Alternatively, upgrade to a
-more recent operating system with GCC 12 support by default, such as Ubuntu 24.04 or Red Hat
-Enterprise Linux 10.
+Starting with Ansys 2026 R1, DPF on Linux requires the C++ runtime libraries of GCC 12
+(``libstdc++.so.6`` and ``libgcc_s.so.1``). On systems whose default C++ runtime is older,
+importing ``ansys-dpf-core`` or starting a DPF server can fail when loading the DPF libraries
+with an error such as:
+
+.. code-block:: text
+
+    libDataProcessingCore.so: /lib64/libstdc++.so.6: version `GLIBCXX_3.4.29' not found
+
+The error can also mention another ``GLIBCXX_3.4.xx`` version, another DPF library, or a
+plugin such as ``Ans.Dpf.CFF``.
+
+To resolve this issue, set the ``LD_PRELOAD`` environment variable to the C++ runtime libraries
+shipped with the Ansys installation before starting Python or the DPF server. A DPF server
+started from Python inherits this environment variable. The following settings have been
+tested on the supported Linux platforms:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 35 50
+
+   * - Ansys release
+     - Operating system
+     - ``LD_PRELOAD`` setting
+   * - 2026 R1
+     - Ubuntu 24.04
+     - Do not set ``LD_PRELOAD``.
+   * - 2026 R1
+     - Other supported Linux distributions
+     - ``export LD_PRELOAD=$AWP_ROOT261/Framework/bin/Linux64/libstdc++.so.6``
+   * - 2027 R1
+     - Red Hat Enterprise Linux 8 and 9
+     - ``export LD_PRELOAD=$AWP_ROOT271/Framework/bin/Linux64/libstdc++.so.6:$AWP_ROOT271/aisol/lib/linx64/libgcc_s.so.1``
+   * - 2027 R1
+     - Red Hat Enterprise Linux 10 and SUSE Linux Enterprise Server 15
+     - ``export LD_PRELOAD=$AWP_ROOT271/Framework/bin/Linux64/libstdc++.so.6``
+   * - 2027 R1
+     - Ubuntu 24.04 and SUSE Linux Enterprise Server 16
+     - Do not set ``LD_PRELOAD``.
+
+For a standalone DPF Server installation, the same libraries are located relative to the root
+folder of the standalone server, such as ``/path/to/standalone/ansys/dpf/server_2027_1_pre0``:
+``Framework/bin/Linux64/libstdc++.so.6`` and ``aisol/lib/linx64/libgcc_s.so.1``. Replace
+``$AWP_ROOT###`` with this root folder in the preceding settings.
+
+Alternatively, use an operating system whose default C++ runtime comes from GCC 12 or later,
+such as Ubuntu 24.04.
 
 .. _user_guide_troubleshooting_server_issues:
 
