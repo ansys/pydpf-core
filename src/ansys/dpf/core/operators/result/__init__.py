@@ -80,6 +80,7 @@ from .current_density import current_density
 from .cyclic_analytic_seqv_max import cyclic_analytic_seqv_max
 from .cyclic_analytic_usum_max import cyclic_analytic_usum_max
 from .cyclic_expansion import cyclic_expansion
+from .damping_energy import damping_energy
 from .density import density
 from .displacement import displacement
 from .displacement_X import displacement_X
@@ -137,6 +138,7 @@ from .eqv_stress_parameter import eqv_stress_parameter
 from .erp_radiation_efficiency import erp_radiation_efficiency
 from .euler_load_buckling import euler_load_buckling
 from .euler_nodes import euler_nodes
+from .external_work import external_work
 from .film_coefficient import film_coefficient
 from .flow_rate import flow_rate
 from .fluid_velocity import fluid_velocity
@@ -354,6 +356,7 @@ from .smisc import smisc
 from .specific_heat import specific_heat
 from .spectrum_data import spectrum_data
 from .squared_l2norm_pressure import squared_l2norm_pressure
+from .stabilization_energy import stabilization_energy
 from .state_variable import state_variable
 from .static_pressure import static_pressure
 from .stiffness_matrix_energy import stiffness_matrix_energy
