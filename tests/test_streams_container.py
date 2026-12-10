@@ -142,10 +142,12 @@ def test_retrieve_ip(server_in_process):
     addr = ds.result_files[0]
     import re
 
-    # can match 999.999.999.999:99999, 0.0.0.0:0
+    # can match 999.999.999.999:99999, 0.0.0.0:0, dns:///127.0.0.1:50052
     # but not 0.0.0:0, 9999.999.999.999:999, 0.0.0.0
-    ip_addr_regex = r"([0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}"
-    assert re.match(ip_addr_regex, addr) != None
+    ip_addr_regex = r"^(dns:///)?([0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}$"
+    # can match unix:///path/to/file.sock
+    unix_socket_regex = r"^unix:///.+\.sock$"
+    assert re.match(ip_addr_regex, addr) or re.match(unix_socket_regex, addr), addr
 
 
 from ansys.dpf.core.stream import Stream
