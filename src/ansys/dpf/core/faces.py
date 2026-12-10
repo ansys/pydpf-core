@@ -61,7 +61,7 @@ class Face:
     List the coordinates belonging to the first node of the face.
 
     >>> face.nodes[0].coordinates
-    [-0.030426240620025163, -0.05908951107677226, -0.034248966723680496]
+    [-0.029409373585191762, -0.057720036397788055, -0.03438000753521919]
     """
 
     def __init__(self, mesh, faceid, index, nodes):
@@ -382,7 +382,7 @@ class Faces:
         >>> faces = model.metadata.meshed_region.faces
         >>> field = faces.faces_nodes_connectivity_field
         >>> field.get_entity_data(1)
-        [-0.029409373585191762, -0.057720036397788055, -0.03438000753521919]
+        DPFArray([11454, 11387, 11347, 11415], dtype=int32)
 
         """
         return self._mesh.property_field(face_properties.faces_nodes_connectivity)
