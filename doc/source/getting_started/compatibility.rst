@@ -8,7 +8,6 @@ Operating system
 ----------------
 
 DPF supports Windows 10 and Rocky Linux 8 and later.
-To run DPF on CentOS 7, use DPF for 2024 R2 (8.2) or later.
 For more information, see `Ansys Platform Support <https://www.ansys.com/solutions/solutions-by-role/it-professionals/platform-support>`_.
 
 Compatibility with DPF and ANSYS releases
@@ -21,7 +20,8 @@ The compatibility table below shows the client-server (``ansys-dpf-core`` to ``D
 
 Here is a summary of the compatibility rules:
 
-- With DPF for Ansys 2024 R1 and later, you can use PyDPF-Core ``0.10.1`` and later.
+- With DPF for Ansys 2025 R1 and later, you can use PyDPF-Core ``0.13.4`` and later.
+- With DPF for Ansys 2024 R1 or R2, you can use PyDPF-Core version ``0.10.1`` up to ``0.16.3``.
 - With DPF for Ansys 2023 R1 or R2, you can use PyDPF-Core version ``0.10`` up to ``0.15``.
 - With DPF for Ansys 2022 R2, you can use PyDPF-Core version ``0.10`` up to ``0.15``.
 - With DPF for Ansys 2021 R2 and 2022 R1, you can use PyDPF-Core version ``0.3`` up to ``0.9``.
@@ -41,11 +41,11 @@ When ``ansys-dpf-core`` is released, compatibility is officially ensured with al
 - DPF for Ansys releases at year -1
 - DPF for Ansys releases at year -2
 
-For example, ``ansys-dpf-core`` 0.16 supports:
+For example, ``ansys-dpf-core`` 0.17 supports:
 
-- DPF for Ansys 2026 R1 (Ansys 2026 R1 being the latest released version at that time)
+- DPF for Ansys 2027 R1 (Ansys 2027 R1 being the latest released version at that time)
+- DPF for Ansys 2026 R2 and R1
 - DPF for Ansys 2025 R2 and R1
-- DPF for Ansys 2024 R2 and R1
 
 
 Breaking changes
@@ -98,18 +98,6 @@ Supported DPF versions
    * - 9.0 (2025 R1 pre0)
      - 0.13.0 and later
      - 3.9, 3.10, 3.11
-   * - 8.2 (2024 R2)
-     - 0.12.1 and later
-     - 3.9, 3.10, 3.11
-   * - 8.1 (2024 R2 pre1)
-     - 0.12.0 and later
-     - 3.9, 3.10, 3.11
-   * - 8.0 (2024 R2 pre0)
-     - 0.11.0 and later
-     - 3.9, 3.10, 3.11
-   * - 7.1 (2024 R1)
-     - 0.10.1 and later
-     - 3.9, 3.10, 3.11
 
 .. note::
     
@@ -127,6 +115,26 @@ Legacy DPF versions
       - ``ansys.grpc.dpf`` Python module version
       - ``ansys.dpf.gatebin`` binaries Python module version
       - ``ansys.dpf.gate`` Python module version
+    * - 8.2 (2024 R2)
+      - 0.12.1 to 0.16.3
+      - None
+      - None
+      - None
+    * - 8.1 (2024 R2 pre1)
+      - 0.12.0 to 0.16.3
+      - None
+      - None
+      - None
+    * - 8.0 (2024 R2 pre0)
+      - 0.11.0 to 0.16.3
+      - None
+      - None
+      - None
+    * - 7.1 (2024 R1)
+      - 0.10.1 to 0.16.3
+      - None
+      - None
+      - None
     * - 7.0 (2024 R1 pre0)
       - | 0.10.0 to 0.15.0
         | 0.9.0

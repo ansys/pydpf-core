@@ -16,7 +16,7 @@ Install using ``pip``
 
 The standard package installer for Python is `pip <pip_pypi_page_>`_.
 
-To use PyDPF-Core with Ansys 2024 R1 or later, install the latest version
+To use PyDPF-Core with Ansys 2025 R1 or later, install the latest version
 with this command:
 
 .. code::
