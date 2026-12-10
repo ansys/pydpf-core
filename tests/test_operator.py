@@ -1620,22 +1620,22 @@ def test_operator_status_and_invalidate(server_type):
     [
         lambda op: op.run(force_recompute=True),
         lambda op: op.eval(force_recompute=True),
-        lambda op: op.get_output(0, dpf.core.types.string, force_recompute=True),
-        lambda op: op.outputs.file_path(force_recompute=True),
+        lambda op: op.get_output(0, dpf.core.types.field, force_recompute=True),
+        lambda op: op.outputs.field(force_recompute=True),
     ],
     ids=["run", "eval", "get_output", "outputs"],
 )
-def test_operator_force_recompute(server_type, tmp_path, evaluate):
-    file_path = tmp_path / "serialized.json"
-    op = ops.serialization.serializer(file_path=str(file_path), any_input1=1, server=server_type)
+def test_operator_force_recompute(server_type, evaluate):
+    field = dpf.core.fields_factory.create_scalar_field(num_entities=3, server=server_type)
+    field.data = [1.0, 2.0, 3.0]
+    op = ops.math.scale(field=field, weights=2.0, server=server_type)
     op.run()
-    file_path.unlink()
 
-    op.run()
-    assert not file_path.exists()
+    field.data = [10.0, 20.0, 30.0]
+    assert np.allclose(op.outputs.field().data, [2.0, 4.0, 6.0])
 
     evaluate(op)
-    assert file_path.exists()
+    assert np.allclose(op.outputs.field().data, [20.0, 40.0, 60.0])
 
 
 def test_operator_find_outputs_corresponding_pins_any(server_type):
