@@ -41,7 +41,7 @@ from enum import Enum
 import os
 import warnings
 
-from ansys.dpf.core import dpf_operator, errors
+from ansys.dpf.core import dpf_operator
 
 
 class LicensingContextType(Enum):
@@ -150,11 +150,6 @@ class LicenseContextManager:
     >>> with dpf.LicenseContextManager(
     ...    increment_name="preppost", license_timeout_in_seconds=1.) as lic:
     ...    out = op.outputs.field()
-
-    Notes
-    -----
-    Available from 6.1 server version.
-
     """
 
     def __init__(
@@ -163,8 +158,6 @@ class LicenseContextManager:
         from ansys.dpf.core import server as server_module
 
         self._server = server_module.get_or_create_server(server)
-        if not self._server.meet_version("6.1"):
-            raise errors.DpfVersionNotSupported("6.1")
         self._license_checkout_operator = dpf_operator.Operator(
             "license_checkout", server=self._server
         )
@@ -366,10 +359,6 @@ def set_default_server_context(context=AvailableServerContexts.premium) -> None:
     context : ServerContext
         Context to apply to the given server or to the newly started servers (when no server
         is given).
-
-    Notes
-    -----
-    Available with server's version starting at 6.0 (Ansys 2023R2).
     """
     from ansys.dpf.core import SERVER
 

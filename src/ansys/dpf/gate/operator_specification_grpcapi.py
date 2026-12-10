@@ -27,17 +27,10 @@ class OperatorSpecificationGRPCAPI(
         request = operator_pb2.Operator()
         if hasattr(op_name, "_internal_obj"):
             return op_name._internal_obj.spec
-        elif client.meet_version("3.0"):
-            request.name = op_name
-            stub = _get_operator_stub(client)
-            list = stub.List(request)
-            return list.spec
-        else:
-            from ansys.dpf.gate import operator_grpcapi, object_handler, data_processing_grpcapi
-            return object_handler.ObjHandler(
-                data_processing_grpcapi.DataProcessingGRPCAPI,
-                operator_grpcapi.OperatorGRPCAPI.operator_new_on_client(op_name, client)
-            )._internal_obj.spec
+        request.name = op_name
+        stub = _get_operator_stub(client)
+        list = stub.List(request)
+        return list.spec
 
     @staticmethod
     def operator_specification_get_description(specification):

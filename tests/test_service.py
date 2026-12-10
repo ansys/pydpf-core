@@ -448,7 +448,6 @@ def reset_context_environment_variable(request):
     running_docker,
     reason="AWP ROOT is not set with Docker",
 )
-@conftest.raises_for_servers_version_under("6.0")
 def test_context_environment_variable(reset_context_environment_variable):
     from ansys.dpf.core import server_context as s_c
 
@@ -473,10 +472,7 @@ def test_context_environment_variable(reset_context_environment_variable):
             continue
 
 
-@pytest.mark.skipif(
-    not conftest.SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0 or running_docker,
-    reason="Failures on Windows 231",
-)
+@pytest.mark.skipif(running_docker, reason="Skipped when running on Docker.")
 def test_server_without_context(remote_config_server_type):
     """Tests starting a server without a no_context given."""
     server = dpf.core.start_local_server(
@@ -495,7 +491,6 @@ def test_server_without_context(remote_config_server_type):
     running_docker,
     reason="AWP ROOT is not set with Docker",
 )
-@conftest.raises_for_servers_version_under("6.0")
 def test_release_dpf(server_type):
     op = dpf.core.Operator("expansion::modal_superposition", server=server_type)
     server_type.release()
@@ -505,7 +500,6 @@ def test_release_dpf(server_type):
 
 
 @pytest.mark.skipif(running_docker, reason="BUG: not working on docker")
-@conftest.raises_for_servers_version_under("6.1")
 def test_license_context_manager_as_context(server_type):
     field = dpf.core.Field(server=server_type)
     field.append([0.0, 0.0, 0.0], 1)

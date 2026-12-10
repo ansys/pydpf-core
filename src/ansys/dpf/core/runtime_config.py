@@ -52,10 +52,6 @@ class RuntimeClientConfig(_RuntimeConfig):
         The default is ``None``, in which case an attempt is made to use the
         global server.
 
-    Notes
-    -----
-    Available from 4.0 server version.
-
     """
 
     def __init__(self, data_tree, server=None):
@@ -172,10 +168,6 @@ class RuntimeCoreConfig(_RuntimeConfig):
         Server with channel connected to the remote or local instance.
         The default is ``None``, in which case an attempt is made to use the
         global server.
-
-    Notes
-    -----
-    Available from 4.0 server version.
 
     Examples
     --------

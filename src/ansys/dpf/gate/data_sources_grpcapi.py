@@ -156,21 +156,13 @@ class DataSourcesGRPCAPI(data_sources_abstract_api.DataSourcesAbstractAPI):
     @staticmethod
     def data_sources_get_num_keys(dataSources):
         response = _get_stub(dataSources._server).List(dataSources._internal_obj)
-        if dataSources._server.meet_version("4.0"):
-            return len(response.keys)
-        else:
-            return len(list(response.paths.keys()))
+        return len(response.keys)
 
     @staticmethod
     def data_sources_get_key(dataSources, index, num_path):
         response = _get_stub(dataSources._server).List(dataSources._internal_obj)
-        if dataSources._server.meet_version("4.0"):
-            num_path.set(len(response.paths[response.keys[index]].paths))
-            return response.keys[index]
-        else :
-            keys = list(response.paths.keys())
-            num_path.set(len(response.paths[keys[index]].paths))
-            return keys[index]
+        num_path.set(len(response.paths[response.keys[index]].paths))
+        return response.keys[index]
 
     @staticmethod
     def data_sources_get_path(dataSources, key, index):

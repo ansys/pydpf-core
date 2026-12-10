@@ -21,23 +21,16 @@
 # SOFTWARE.
 
 import numpy as np
-import pytest
 
 from ansys.dpf import core as dpf
-import conftest
-from conftest import (
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0,
-    raises_for_servers_version_under,
-)
+from conftest import raises_for_servers_version_under
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_create_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     assert gdc._internal_obj is not None
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_set_get_property_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = dpf.Field(location="phase", nature=dpf.natures.scalar, server=server_type)
@@ -46,7 +39,6 @@ def test_set_get_property_generic_data_container(server_type):
     assert entity.location == new_entity.location
 
 
-@conftest.raises_for_servers_version_under("8.0")
 def test_set_get_meshed_region_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = dpf.MeshedRegion(server=server_type)
@@ -57,7 +49,6 @@ def test_set_get_meshed_region_generic_data_container(server_type):
     assert isinstance(new_entity, dpf.MeshedRegion)
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_set_get_data_tree_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = dpf.DataTree(server=server_type)
@@ -67,7 +58,6 @@ def test_set_get_data_tree_generic_data_container(server_type):
     assert new_entity.get_as("name") == "john"
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_get_property_description_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = 42
@@ -99,7 +89,6 @@ def test_get_property_description_generic_data_container(server_type):
     }
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_get_by_type_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = 42
@@ -141,9 +130,6 @@ def test_get_by_type_generic_data_container(server_type):
     assert isinstance(new_entity, dpf.Field)
 
 
-@pytest.mark.skipif(
-    not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_get_bytes_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
 
@@ -166,7 +152,6 @@ def test_get_bytes_generic_data_container(server_type):
     assert b"hello world" == new_entity
 
 
-@raises_for_servers_version_under("8.1")
 def test_set_collection_generic_data_container(server_type):
     coll = dpf.GenericDataContainersCollection(server=server_type)
     gdc = dpf.GenericDataContainer(server=server_type)
@@ -193,7 +178,6 @@ def test_set_double_vec_generic_data_container(server_type):
     assert np.allclose(gdc.get_property("vec", dpf.types.vec_double), [1.0, 2.0, 3.0])
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_set_get_any_generic_data_container(server_type):
     gdc = dpf.GenericDataContainer(server=server_type)
     entity = dpf.DataTree(server=server_type)

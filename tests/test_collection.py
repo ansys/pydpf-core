@@ -40,16 +40,13 @@ from ansys.dpf.core import (
 from ansys.dpf.core.collection import Collection
 from ansys.dpf.core.generic_support import GenericSupport
 from ansys.dpf.core.time_freq_support import TimeFreqSupport
-import conftest
 
 
-@conftest.raises_for_servers_version_under("8.1")
 def test_create_collection(server_type):
     mc = Collection(server=server_type, entries_type=CustomTypeField)
     assert mc._internal_obj is not None
 
 
-@conftest.raises_for_servers_version_under("8.1")
 def test_empty_index():
     mc = Collection(entries_type=CustomTypeField)
     with pytest.raises(IndexError):
@@ -110,7 +107,6 @@ gdc_collection_helper = CollectionTypeHelper(GenericDataContainersCollection, cr
         string_field_collection_helper.name,
     ],
 )
-@conftest.raises_for_servers_version_under("8.1")
 def test_fill_collection(server_type, subtype_creator):
     coll = subtype_creator.type(server=server_type, **subtype_creator.kwargs)
     coll.labels = ["body", "time"]
@@ -131,7 +127,6 @@ def test_fill_collection(server_type, subtype_creator):
     # assert "collection" in str(coll)
 
 
-@conftest.raises_for_servers_version_under("8.1")
 def test_fill_gdc_collection(server_type):
     coll = GenericDataContainersCollection(server=server_type)
     coll.labels = ["body", "time"]
@@ -158,7 +153,6 @@ def test_fill_gdc_collection(server_type):
         string_field_collection_helper.name,
     ],
 )
-@conftest.raises_for_servers_version_under("8.1")
 def test_set_support_collection(server_type, subtype_creator):
     coll = subtype_creator.type(server=server_type, **subtype_creator.kwargs)
     coll.labels = ["body", "time"]
@@ -195,7 +189,6 @@ def test_set_support_collection(server_type, subtype_creator):
         gdc_collection_helper.name,
     ],
 )
-@conftest.raises_for_servers_version_under("8.1")
 def test_connect_collection_operator(server_type, subtype_creator):
     coll = subtype_creator.type(server=server_type, **subtype_creator.kwargs)
     coll.labels = ["body"]
@@ -226,7 +219,6 @@ def test_connect_collection_operator(server_type, subtype_creator):
         gdc_collection_helper.name,
     ],
 )
-@conftest.raises_for_servers_version_under("8.1")
 def test_connect_collection_workflow(server_type, subtype_creator):
     coll = subtype_creator.type(server=server_type, **subtype_creator.kwargs)
     coll.labels = ["body"]

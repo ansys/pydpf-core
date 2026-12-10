@@ -28,9 +28,9 @@ Module containing the wrapper class representing all supported DPF datatypes.
 
 import numpy as np
 
-from ansys.dpf.core import errors, server as server_module
+from ansys.dpf.core import server as server_module
 from ansys.dpf.core._cleanup import release_dpf_object
-from ansys.dpf.core.check_version import server_meet_version, server_meet_version_and_raise
+from ansys.dpf.core.check_version import server_meet_version_and_raise
 from ansys.dpf.core.common import create_dpf_instance
 import ansys.dpf.core.server_types
 from ansys.dpf.gate import any_abstract_api, dpf_vector, integral_types
@@ -46,10 +46,6 @@ class Any:
         Server with channel connected to the remote or local instance.
         The default is ``None``, in which case an attempt is made to use the
         global server.
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (Ansys 2024 R1 pre0).
     """
 
     def __init__(self, any_dpf=None, server=None):
@@ -57,9 +53,6 @@ class Any:
         self._server = server_module.get_or_create_server(
             any_dpf._server if isinstance(any_dpf, Any) else server
         )
-
-        if any_dpf is None and not self._server.meet_version("7.0"):
-            raise errors.DpfVersionNotSupported("7.0")
 
         self._api_instance = None
 
@@ -85,33 +78,23 @@ class Any:
 
     @staticmethod
     def _get_as_string_as_bytes(any_instance):
-        if server_meet_version("8.0", any_instance._server):
-            size = integral_types.MutableUInt64(0)
-            return any_instance._api.any_get_as_string_with_size(any_instance, size)
-        else:
-            return any_instance._api.any_get_as_string(any_instance)
+        size = integral_types.MutableUInt64(0)
+        return any_instance._api.any_get_as_string_with_size(any_instance, size)
 
     def _new_from_string_on_client(self, client, str):
         return self._new_from_string_as_bytes_on_client(client, str.encode("utf-8"))
 
     def _new_from_string_as_bytes(self, str):
-        if server_meet_version("8.0", self._server):
-            size = integral_types.MutableUInt64(len(str))
-            return self._api.any_new_from_string_with_size(str, size)
-        else:
-            return self._api.any_new_from_string(str)
+        size = integral_types.MutableUInt64(len(str))
+        return self._api.any_new_from_string_with_size(str, size)
 
     def _new_from_string_as_bytes_on_client(self, client, str):
-        if server_meet_version("8.0", self._server):
-            size = integral_types.MutableUInt64(len(str))
-            return self._api.any_new_from_string_with_size_on_client(client, str, size)
-        else:
-            return self._api.any_new_from_string_on_client(client, str)
+        size = integral_types.MutableUInt64(len(str))
+        return self._api.any_new_from_string_with_size_on_client(client, str, size)
 
     @staticmethod
     def _check_native_backend_any_support(obj, server):
         from ansys.dpf.core import (
-            meshed_region,
             meshes_container,
             result_info,
             scopings_container,
@@ -119,13 +102,7 @@ class Any:
         )
         from ansys.dpf.gate import dpf_vector
 
-        if issubclass(obj, meshed_region.MeshedRegion):
-            server_meet_version_and_raise(
-                "8.0",
-                server,
-                "MeshedRegion Any conversion requires server versions starting at 2024 R2 (24.2).",
-            )
-        elif any(
+        if any(
             issubclass(obj, supported_type)
             for supported_type in (
                 meshes_container.MeshesContainer,
@@ -316,9 +293,6 @@ class Any:
             Wrapped any type.
         """
         inner_server = server if server is not None else obj._server
-
-        if not inner_server.meet_version("7.0"):
-            raise errors.DpfVersionNotSupported("7.0")
 
         Any._check_native_backend_any_support(type(obj), inner_server)
         any_dpf = Any(server=inner_server)

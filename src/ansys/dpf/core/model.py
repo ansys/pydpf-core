@@ -38,7 +38,6 @@ if TYPE_CHECKING:  # pragma: nocover
 from ansys import dpf
 from ansys.dpf.core import Operator, misc
 from ansys.dpf.core._model_helpers import DataSourcesOrStreamsConnector
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import types
 from ansys.dpf.core.data_sources import DataSources
 from ansys.dpf.core.errors import protect_source_op_not_found
@@ -541,7 +540,6 @@ class Metadata:
         return self._result_info
 
     @property
-    @version_requires("7.0")
     @protect_source_op_not_found
     def mesh_info(self):
         """Mesh Info instance.
@@ -555,7 +553,6 @@ class Metadata:
         return self._mesh_info
 
     @property
-    @version_requires("4.0")
     def meshes_container(self):
         """Meshes container instance.
 
@@ -570,7 +567,6 @@ class Metadata:
         return self._meshes_container
 
     @property
-    @version_requires("4.0")
     def meshes_provider(self):
         """Meshes provider operator.
 

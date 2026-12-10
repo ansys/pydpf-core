@@ -41,30 +41,14 @@ class ScopingGRPCAPI(scoping_abstract_api.ScopingAbstractAPI):
         metadata = [("size_int", f"{len(ids)}")]
         request = scoping_pb2.UpdateIdsRequest()
         request.scoping.CopyFrom(scoping._internal_obj)
-        if scoping._server.meet_version("2.1"):
-            _get_stub(scoping._server).UpdateIds(grpc_stream_helpers._data_chunk_yielder(request, ids), metadata=metadata)
-        else:
-            _get_stub(scoping._server).UpdateIds(
-                grpc_stream_helpers._data_chunk_yielder(request, ids, 8.0e6), metadata=metadata
-            )
+        _get_stub(scoping._server).UpdateIds(grpc_stream_helpers._data_chunk_yielder(request, ids), metadata=metadata)
 
     @staticmethod
     def scoping_get_ids(scoping, np_array):
         #TO DO: make it more generic
-        if scoping._server.meet_version("2.1"):
-            service = _get_stub(scoping._server).List(scoping._internal_obj)
-            dtype = np.int32
-            return grpc_stream_helpers._data_get_chunk_(dtype, service, np_array)
-        else:
-            out = []
-
-            service = _get_stub(scoping._server).List(scoping._internal_obj)
-            for chunk in service:
-                out.extend(chunk.ids.rep_int)
-            if np_array:
-                return np.array(out, dtype=np.int32)
-            else:
-                return out
+        service = _get_stub(scoping._server).List(scoping._internal_obj)
+        dtype = np.int32
+        return grpc_stream_helpers._data_get_chunk_(dtype, service, np_array)
 
     @staticmethod
     def scoping_get_size(scoping):

@@ -43,9 +43,6 @@ from ansys.dpf.core.workflow_topology import WorkflowTopology
 from ansys.dpf.gate.generated import capi
 from ansys.dpf.core._cleanup import release_dpf_object
 import conftest
-from conftest import (
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0,
-)
 
 # Check for ANSYS installation env var
 HAS_AWP_ROOT212 = os.environ.get("AWP_ROOT212", False) is not False
@@ -969,7 +966,6 @@ def test_connect_get_output_data_tree_operator(server_type):
     assert d_out.get_as("name") == "Paul"
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_connect_get_output_generic_data_container_operator(server_clayer):
     gdc = dpf.core.GenericDataContainer(server=server_clayer)
     gdc.set_property("n", 1)
@@ -1467,7 +1463,6 @@ def deep_copy_using_operator(dpf_entity, server, stream_type=1):
     return str_out
 
 
-@conftest.raises_for_servers_version_under("8.0")
 def test_connect_get_non_ascii_string_bytes(server_type):
     stream_type = 1
     str = "\N{GREEK CAPITAL LETTER DELTA}"
@@ -1482,9 +1477,6 @@ def test_connect_get_non_ascii_string(server_type):
     assert str == str_out
 
 
-@pytest.mark.skipif(
-    not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_deep_copy_non_ascii_string(server_type):
     str = "\N{GREEK CAPITAL LETTER DELTA}"
     str_out = dpf.core.core._deep_copy(str, server_type)

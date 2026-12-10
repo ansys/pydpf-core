@@ -25,12 +25,10 @@
 import numpy as np
 
 from ansys.dpf.core import scoping
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import face_properties
 from ansys.dpf.core.elements import element_types
 
 
-@version_requires("7.0")
 class Face:
     """
     Contains all properties of a face of a mesh.
@@ -64,10 +62,6 @@ class Face:
 
     >>> face.nodes[0].coordinates
     [-0.030426240620025163, -0.05908951107677226, -0.034248966723680496]
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (2024 R1 pre0).
     """
 
     def __init__(self, mesh, faceid, index, nodes):
@@ -215,7 +209,6 @@ class Face:
         return list
 
 
-@version_requires("7.0")
 class Faces:
     """
     Contains faces belonging to a meshed region.
@@ -233,10 +226,6 @@ class Faces:
     >>> faces = model.metadata.meshed_region.faces
     >>> faces.n_faces
     44242
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (2024 R1 pre0).
     """
 
     def __init__(self, mesh):

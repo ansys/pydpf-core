@@ -450,9 +450,7 @@ class Specification(SpecificationBase):
                             )
                         )
                 pin_derived_class_type_name = ""
-                if server_meet_version("7.0", self._server) and hasattr(
-                    self._api, "operator_specification_get_pin_derived_class_type_name"
-                ):
+                if hasattr(self._api, "operator_specification_get_pin_derived_class_type_name"):
                     pin_derived_class_type_name = (
                         self._api.operator_specification_get_pin_derived_class_type_name(
                             self, binput, i_pin
@@ -729,7 +727,6 @@ class CustomSpecification(Specification):
             self.description = description
 
     @property
-    @version_requires("4.0")
     def description(self) -> str:
         """Description of the operation applied by the Operator."""
         return super().description
@@ -739,7 +736,6 @@ class CustomSpecification(Specification):
         self._api.operator_specification_set_description(self, value)
 
     @property
-    @version_requires("4.0")
     def inputs(self) -> dict:
         """Dictionary mapping the input pin numbers to their ``PinSpecification``.
 
@@ -753,9 +749,7 @@ class CustomSpecification(Specification):
     def inputs(self, val: dict):
         for key, value in val.items():
             list_types = integral_types.MutableListString(value.type_names)
-            if server_meet_version("7.0", self._server) and hasattr(
-                self._api, "operator_specification_set_pin_derived_class"
-            ):
+            if hasattr(self._api, "operator_specification_set_pin_derived_class"):
                 self._api.operator_specification_set_pin_derived_class(
                     self,
                     True,
@@ -782,7 +776,6 @@ class CustomSpecification(Specification):
                 )
 
     @property
-    @version_requires("4.0")
     def outputs(self) -> dict:
         """Returns a dictionary mapping the output pin numbers to their ``PinSpecification``.
 
@@ -796,9 +789,7 @@ class CustomSpecification(Specification):
     def outputs(self, val: dict):
         for key, value in val.items():
             list_types = integral_types.MutableListString(value.type_names)
-            if server_meet_version("7.0", self._server) and hasattr(
-                self._api, "operator_specification_set_pin_derived_class"
-            ):
+            if hasattr(self._api, "operator_specification_set_pin_derived_class"):
                 self._api.operator_specification_set_pin_derived_class(
                     self,
                     False,
@@ -825,7 +816,6 @@ class CustomSpecification(Specification):
                 )
 
     @property
-    @version_requires("4.0")
     def config_specification(self) -> ConfigSpecification:
         """Documents the available configuration options supported by the Operator.
 
@@ -865,7 +855,6 @@ class CustomSpecification(Specification):
                     )
 
     @property
-    @version_requires("4.0")
     def properties(self) -> SpecificationProperties:
         """Return additional properties of the Operator.
 

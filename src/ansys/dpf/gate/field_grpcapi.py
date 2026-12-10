@@ -68,14 +68,10 @@ class FieldGRPCAPI(field_abstract_api.FieldAbstractAPI):
     @staticmethod
     def csfield_get_data_size(field):
         from ansys.grpc.dpf import base_pb2, field_pb2
-        if field._server.meet_version("4.0"):
-            request = field_pb2.CountRequest()
-            request.entity = base_pb2.NUM_DATA
-            request.field.CopyFrom(field._internal_obj)
-            return _get_stub(field._server).Count(request).count
-        else:
-            return FieldGRPCAPI.csfield_get_number_of_components(field) * \
-                   FieldGRPCAPI.csfield_get_number_elementary_data(field)
+        request = field_pb2.CountRequest()
+        request.entity = base_pb2.NUM_DATA
+        request.field.CopyFrom(field._internal_obj)
+        return _get_stub(field._server).Count(request).count
 
     @staticmethod
     def csfield_set_cscoping(field, scoping):

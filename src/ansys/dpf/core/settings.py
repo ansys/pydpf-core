@@ -141,7 +141,7 @@ def get_runtime_client_config(server=None):
 
     Notes
     -----
-    Available from 4.0 server version. Can only be used for
+    Can only be used for
     a gRPC communication protocol using DPF CLayer.
 
     Returns
@@ -181,10 +181,6 @@ def get_runtime_core_config(server=None):
     server : server.DPFServer, optional
         Server with channel connected to the remote or local instance. When
         ``None``, attempts to use the global server.
-
-    Notes
-    -----
-    Available from 4.0 server version.
 
     Returns
     -------

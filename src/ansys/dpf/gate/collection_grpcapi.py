@@ -255,18 +255,13 @@ class CollectionGRPCAPI(collection_abstract_api.CollectionAbstractAPI):
         from ansys.grpc.dpf import collection_pb2, base_pb2
         request = collection_pb2.SupportRequest()
         request.collection.CopyFrom(collection._internal_obj)
-        if collection._server.meet_version("5.0"):
-            request.label = label
-            request.type = base_pb2.Type.Value("SUPPORT")
-        else:
-            request.type = base_pb2.Type.Value("TIME_FREQ_SUPPORT")
+        request.label = label
+        request.type = base_pb2.Type.Value("SUPPORT")
         message = _get_stub(collection._server).GetSupport(request)
         return message
 
     @staticmethod
     def collection_get_data_as_int(collection, size):
-        if not collection._server.meet_version("3.0"):
-            raise errors.DpfVersionNotSupported("3.0")
         from ansys.grpc.dpf import collection_pb2
         request = collection_pb2.GetAllDataRequest()
         request.collection.CopyFrom(collection._internal_obj)
@@ -277,8 +272,6 @@ class CollectionGRPCAPI(collection_abstract_api.CollectionAbstractAPI):
 
     @staticmethod
     def collection_get_data_as_double(collection, size):
-        if not collection._server.meet_version("3.0"):
-            raise errors.DpfVersionNotSupported("3.0")
         from ansys.grpc.dpf import collection_pb2
         request = collection_pb2.GetAllDataRequest()
         request.collection.CopyFrom(collection._internal_obj)
