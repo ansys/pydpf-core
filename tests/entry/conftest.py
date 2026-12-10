@@ -71,6 +71,9 @@ if running_docker:
         "/tmp/test_files"
     )
 
+# test_apply_context requires the global server to start in the Entry context before any test.
+core._global_server()
+
 
 def raises_for_servers_version_under(version):
     """Launch the test normally if the server version is equal or higher than the "version"
