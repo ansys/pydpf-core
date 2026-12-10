@@ -734,7 +734,6 @@ class Operator:
         return self._id
 
     @property
-    @version_requires("4.0")
     def status(self) -> OperatorStatus:
         """Evaluation status of the operator.
 
