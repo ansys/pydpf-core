@@ -24,8 +24,17 @@ plugin such as ``Ans.Dpf.CFF``.
 
 To resolve this issue, set the ``LD_PRELOAD`` environment variable to the C++ runtime libraries
 shipped with the Ansys installation before starting Python or the DPF server. A DPF server
-started from Python inherits this environment variable. The following settings have been
-tested on the supported Linux platforms:
+started from Python inherits this environment variable.
+
+The following settings use the ``AWP_ROOT###`` environment variable, where ``###`` is the
+three-digit Ansys version, such as ``261``. Because the Ansys installer does not always define
+this variable on Linux, define it explicitly if needed:
+
+.. code-block:: bash
+
+    export AWP_ROOT261=/path/to/ansys_inc/v261
+
+The following settings have been tested on the supported Linux platforms:
 
 .. list-table::
    :header-rows: 1
@@ -52,8 +61,9 @@ tested on the supported Linux platforms:
 
 For a standalone DPF Server installation, the same libraries are located relative to the root
 folder of the standalone server, such as ``/path/to/standalone/ansys/dpf/server_2027_1_pre0``:
-``Framework/bin/Linux64/libstdc++.so.6`` and ``aisol/lib/linx64/libgcc_s.so.1``. Replace
-``$AWP_ROOT###`` with this root folder in the preceding settings.
+``Framework/bin/Linux64/libstdc++.so.6`` and ``aisol/lib/linx64/libgcc_s.so.1``. Set
+``AWP_ROOT###`` to this root folder, or replace ``$AWP_ROOT###`` with it in the preceding
+settings.
 
 Alternatively, use an operating system whose default C++ runtime comes from GCC 12 or later,
 such as Ubuntu 24.04.
