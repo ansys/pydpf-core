@@ -382,7 +382,7 @@ class Faces:
         >>> faces = model.metadata.meshed_region.faces
         >>> field = faces.faces_nodes_connectivity_field
         >>> field.get_entity_data(1)
-        DPFArray([11454, 11387, 11347, 11415], dtype=int32)
+        [-0.029409373585191762, -0.057720036397788055, -0.03438000753521919]
 
         """
         return self._mesh.property_field(face_properties.faces_nodes_connectivity)
