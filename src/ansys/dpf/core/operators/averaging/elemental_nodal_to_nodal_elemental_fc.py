@@ -24,7 +24,9 @@ if TYPE_CHECKING:
 
 class elemental_nodal_to_nodal_elemental_fc(Operator):
     r"""Transforms Elemental Nodal fields to Nodal Elemental fields. The result
-    is computed on a given node’s scoping.
+    is computed on a given node’s scoping. For shell fields, the shell layer
+    comes from the position type shared by every element when there is one;
+    otherwise it is inferred from the data size.
 
 
     Inputs
@@ -98,7 +100,9 @@ class elemental_nodal_to_nodal_elemental_fc(Operator):
     @staticmethod
     def _spec() -> Specification:
         description = r"""Transforms Elemental Nodal fields to Nodal Elemental fields. The result
-is computed on a given node’s scoping.
+is computed on a given node’s scoping. For shell fields, the shell layer
+comes from the position type shared by every element when there is one;
+otherwise it is inferred from the data size.
 """
         spec = Specification(
             description=description,

@@ -30,7 +30,8 @@ class elemental_difference_fc(Operator):
     in this element. The result is computed on a given element scoping. If
     the input fields are mixed shell/solid, and the shell’s layers are not
     specified as collapsed, then the fields are split by element shape and
-    the output fields container has an elshape label.
+    the output fields container has an elshape label. Fields mixing layouts
+    or holding several plies get one record per ply and position.
 
 
     Inputs
@@ -41,7 +42,7 @@ class elemental_difference_fc(Operator):
     scoping: Scoping or ScopingsContainer, optional
         Average only on these elements. If it is scoping container, the label must correspond to the one of the fields container.
     collapse_shell_layers: bool, optional
-        If true, the data across different shell layers is averaged as well (default is false).
+        If true, take the difference through shell layers (default is false). For ElementalNodal fields, this computes the range across all records of each element; when false, supported ply-position records are processed separately.
 
     Outputs
     -------
@@ -109,7 +110,8 @@ averaged (depending on the input fields) computed result for all nodes
 in this element. The result is computed on a given element scoping. If
 the input fields are mixed shell/solid, and the shell’s layers are not
 specified as collapsed, then the fields are split by element shape and
-the output fields container has an elshape label.
+the output fields container has an elshape label. Fields mixing layouts
+or holding several plies get one record per ply and position.
 """
         spec = Specification(
             description=description,
@@ -136,7 +138,7 @@ the output fields container has an elshape label.
                     name="collapse_shell_layers",
                     type_names=["bool"],
                     optional=True,
-                    document=r"""If true, the data across different shell layers is averaged as well (default is false).""",
+                    document=r"""If true, take the difference through shell layers (default is false). For ElementalNodal fields, this computes the range across all records of each element; when false, supported ply-position records are processed separately.""",
                 ),
             },
             map_output_pin_spec={
@@ -296,7 +298,7 @@ class InputsElementalDifferenceFc(_Inputs):
     def collapse_shell_layers(self) -> Input[bool]:
         r"""Allows to connect collapse_shell_layers input to the operator.
 
-        If true, the data across different shell layers is averaged as well (default is false).
+        If true, take the difference through shell layers (default is false). For ElementalNodal fields, this computes the range across all records of each element; when false, supported ply-position records are processed separately.
 
         Returns
         -------

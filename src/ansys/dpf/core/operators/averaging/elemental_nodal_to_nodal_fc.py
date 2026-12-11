@@ -38,7 +38,7 @@ class elemental_nodal_to_nodal_fc(Operator):
     mesh: MeshedRegion or MeshesContainer, optional
         The mesh region in this pin is used to perform the averaging. It is used if there is no fields support.
     should_average: bool, optional
-        Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).
+        Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).
     scoping: Scoping or ScopingsContainer, optional
         Average only on these nodes. If it is a scoping container, the label must correspond to the one of the fields containers.
     extend_to_mid_nodes: bool, optional
@@ -162,7 +162,7 @@ merge_solid_shell input.
                     name="should_average",
                     type_names=["bool"],
                     optional=True,
-                    document=r"""Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).""",
+                    document=r"""Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).""",
                 ),
                 3: PinSpecification(
                     name="scoping",
@@ -365,7 +365,7 @@ class InputsElementalNodalToNodalFc(_Inputs):
     def should_average(self) -> Input[bool]:
         r"""Allows to connect should_average input to the operator.
 
-        Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).
+        Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).
 
         Returns
         -------

@@ -22,14 +22,16 @@ if TYPE_CHECKING:
 
 class elemental_mean(Operator):
     r"""Computes the average of a multi-entity field, (ElementalNodal ->
-    Elemental), (NodalElemental -> Nodal).
+    Elemental), (NodalElemental -> Nodal). Fields mixing layouts or holding
+    several plies keep one result per ply and position, and their per-entity
+    layout follows the output.
 
 
     Inputs
     ------
     field: Field
     collapse_shell_layers: bool, optional
-        If true, shell layers are averaged as well (default is false).
+        If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.
     force_averaging: bool, optional
         If true you average, if false you just sum.
     scoping: Scoping, optional
@@ -96,7 +98,9 @@ class elemental_mean(Operator):
     @staticmethod
     def _spec() -> Specification:
         description = r"""Computes the average of a multi-entity field, (ElementalNodal ->
-Elemental), (NodalElemental -> Nodal).
+Elemental), (NodalElemental -> Nodal). Fields mixing layouts or holding
+several plies keep one result per ply and position, and their per-entity
+layout follows the output.
 """
         spec = Specification(
             description=description,
@@ -111,7 +115,7 @@ Elemental), (NodalElemental -> Nodal).
                     name="collapse_shell_layers",
                     type_names=["bool"],
                     optional=True,
-                    document=r"""If true, shell layers are averaged as well (default is false).""",
+                    document=r"""If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.""",
                 ),
                 2: PinSpecification(
                     name="force_averaging",
@@ -241,7 +245,7 @@ class InputsElementalMean(_Inputs):
     def collapse_shell_layers(self) -> Input[bool]:
         r"""Allows to connect collapse_shell_layers input to the operator.
 
-        If true, shell layers are averaged as well (default is false).
+        If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.
 
         Returns
         -------

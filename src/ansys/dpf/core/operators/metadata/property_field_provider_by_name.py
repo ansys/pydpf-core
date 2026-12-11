@@ -23,20 +23,21 @@ if TYPE_CHECKING:
 
 
 class property_field_provider_by_name(Operator):
-    r"""Provides the property values for a set of elements for a defined
-    property name.
+    r"""Provides the values of a property, defined by its name, for a set of
+    entities: elements (default), nodes (only for nodes_connectivity) or
+    time/frequency sets (for step, sub_step and harmonic_index).
 
 
     Inputs
     ------
     mesh_scoping: Scoping, optional
-        scoping that defines the set of elements to fetch the property values for. If not specified, applied on all the elements of the mesh.
+        scoping that defines the set of entities to fetch the property values for. Its location can be Elemental, Nodal (only for nodes_connectivity) or TimeFreq_sets (for step, sub_step and harmonic_index). If not specified, applied on all the elements of the mesh.
     streams_container: StreamsContainer, optional
         optional if using a dataSources
     data_sources: DataSources
         optional if using a streamsContainer
     property_name: str
-        property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, substep, keyopt_i (i = 1 -> 18).
+        property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, sub_step, keyopt_i (i = 1 -> 18).
 
     Outputs
     -------
@@ -99,8 +100,9 @@ class property_field_provider_by_name(Operator):
 
     @staticmethod
     def _spec() -> Specification:
-        description = r"""Provides the property values for a set of elements for a defined
-property name.
+        description = r"""Provides the values of a property, defined by its name, for a set of
+entities: elements (default), nodes (only for nodes_connectivity) or
+time/frequency sets (for step, sub_step and harmonic_index).
 """
         spec = Specification(
             description=description,
@@ -109,7 +111,7 @@ property name.
                     name="mesh_scoping",
                     type_names=["scoping"],
                     optional=True,
-                    document=r"""scoping that defines the set of elements to fetch the property values for. If not specified, applied on all the elements of the mesh.""",
+                    document=r"""scoping that defines the set of entities to fetch the property values for. Its location can be Elemental, Nodal (only for nodes_connectivity) or TimeFreq_sets (for step, sub_step and harmonic_index). If not specified, applied on all the elements of the mesh.""",
                 ),
                 3: PinSpecification(
                     name="streams_container",
@@ -127,7 +129,7 @@ property name.
                     name="property_name",
                     type_names=["string"],
                     optional=False,
-                    document=r"""property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, substep, keyopt_i (i = 1 -> 18).""",
+                    document=r"""property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, sub_step, keyopt_i (i = 1 -> 18).""",
                 ),
             },
             map_output_pin_spec={
@@ -228,7 +230,7 @@ class InputsPropertyFieldProviderByName(_Inputs):
     def mesh_scoping(self) -> Input[Scoping]:
         r"""Allows to connect mesh_scoping input to the operator.
 
-        scoping that defines the set of elements to fetch the property values for. If not specified, applied on all the elements of the mesh.
+        scoping that defines the set of entities to fetch the property values for. Its location can be Elemental, Nodal (only for nodes_connectivity) or TimeFreq_sets (for step, sub_step and harmonic_index). If not specified, applied on all the elements of the mesh.
 
         Returns
         -------
@@ -291,7 +293,7 @@ class InputsPropertyFieldProviderByName(_Inputs):
     def property_name(self) -> Input[str]:
         r"""Allows to connect property_name input to the operator.
 
-        property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, substep, keyopt_i (i = 1 -> 18).
+        property to read, that can be the following: elements_connectivity, nodes_connectivity, material, element_type, apdl_section_id, apdl_real_id, apdl_esys_id, apdl_tshape, apdl_base_id, mapdl_element_type, mapdl_element_type_id, harmonic_index, step, sub_step, keyopt_i (i = 1 -> 18).
 
         Returns
         -------
