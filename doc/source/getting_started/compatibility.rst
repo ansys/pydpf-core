@@ -7,9 +7,31 @@ Compatibility
 Operating system
 ----------------
 
-DPF supports Windows 10 and Rocky Linux 8 and later.
-To run DPF on CentOS 7, use DPF for 2024 R2 (8.2) or later.
+DPF supports the Windows and Linux platforms supported by the corresponding Ansys release.
+For example:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 85
+
+   * - Ansys release
+     - Supported platforms
+   * - 2026 R1
+     - Windows 11, Red Hat Enterprise Linux 8.8, 8.10, 9.4, and 9.6, Rocky Linux 8.10, 9.4, and 9.6,
+       SUSE Linux Enterprise Server 15 SP5 to SP7, Ubuntu 22.04 and 24.04
+   * - 2027 R1
+     - Windows 11, Red Hat Enterprise Linux 8.10, 9.6, 9.8, and 10.2, Rocky Linux 8.10, 9.6, 9.8,
+       and 10.2, SUSE Linux Enterprise Server 15 SP5 to SP7 and 16.0, Ubuntu 22.04 and 24.04
+
+To run DPF on CentOS 7, use DPF for 2024 R2 (8.2). Later versions require a more recent
+version of the GNU C Library (glibc) than the one provided by CentOS 7.
 For more information, see `Ansys Platform Support <https://www.ansys.com/solutions/solutions-by-role/it-professionals/platform-support>`_.
+
+.. note::
+   Starting with Ansys 2026 R1, DPF on Linux requires the C++ runtime libraries of GCC 12.
+   On most Linux distributions, you must set the ``LD_PRELOAD`` environment variable to use
+   the libraries shipped with the Ansys installation. For more information, see
+   :ref:`user_guide_troubleshooting_gcc12`.
 
 Compatibility with DPF and ANSYS releases
 -----------------------------------------
