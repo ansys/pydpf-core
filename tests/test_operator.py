@@ -1602,6 +1602,42 @@ def test_operator_id(server_type):
         ids.add(op.id)
 
 
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
+def test_operator_status_and_invalidate(server_type):
+    op = ops.utility.forward(any1=1, server=server_type)
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+    op.run()
+    assert op.status == dpf.core.OperatorStatus.up_to_date
+
+    op.invalidate()
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
+@pytest.mark.parametrize(
+    "evaluate",
+    [
+        lambda op: op.run(force_recompute=True),
+        lambda op: op.eval(force_recompute=True),
+        lambda op: op.get_output(0, dpf.core.types.field, force_recompute=True),
+        lambda op: op.outputs.field(force_recompute=True),
+    ],
+    ids=["run", "eval", "get_output", "outputs"],
+)
+def test_operator_force_recompute(server_type, evaluate):
+    field = dpf.core.fields_factory.create_scalar_field(num_entities=3, server=server_type)
+    field.data = [1.0, 2.0, 3.0]
+    op = ops.math.scale(field=field, weights=2.0, server=server_type)
+    op.run()
+
+    field.data = [10.0, 20.0, 30.0]
+    assert np.allclose(op.outputs.field().data, [2.0, 4.0, 6.0])
+
+    evaluate(op)
+    assert np.allclose(op.outputs.field().data, [20.0, 40.0, 60.0])
+
+
 def test_operator_find_outputs_corresponding_pins_any(server_type):
     f1 = ops.utility.forward()
     f2 = ops.utility.forward()
