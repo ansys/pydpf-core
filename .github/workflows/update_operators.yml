@@ -32,6 +32,12 @@ jobs:
   update_generated:
     name: "Update Generated Code" # zizmor: ignore[concurrency-limits] , this is a reusable workflow
     runs-on: windows-latest
+    env:
+      # unzip is a unix tool that git for windows used to provide but this is no longer the case.
+      # See https://github.com/git-for-windows/git/issues/6585 and https://github.com/ansys/actions/issues/1690
+      # for related info. As recommended in the former issue, Windows built-in tar.exe tool, which can extract
+      # wheels (zip), will be used for unzipping operations.
+      WIN_TAR: /c/Windows/System32/tar.exe
     permissions:
       contents: write # Required for pushing code updates
       pull-requests: write # Required for creating pull requests
@@ -70,7 +76,7 @@ jobs:
           wheel_file=$(find ./dpf-standalone/v${ANSYS_VERSION_INPUT}/dist -name "ansys_grpc_dpf-*"  -type f)
           echo $wheel_file
           rm -r src/ansys/grpc
-          unzip -o $wheel_file "ansys/**/*" -d src/
+          "$WIN_TAR" -xf "$wheel_file" -C src/ ansys
           chmod -R 777 src/ansys/grpc
           git add -f src/ansys/grpc
 
@@ -82,8 +88,7 @@ jobs:
           wheel_file=$(find ./dpf-standalone/v${ANSYS_VERSION_INPUT}/dist -name "ansys_dpf_gate-*"  -type f)
           echo $wheel_file
           rm -r src/ansys/dpf/gate/generated
-          unzip -o $wheel_file "ansys/dpf/gate/generated/*" -d src/
-          unzip -o $wheel_file "ansys/dpf/gate/__init__.py" -d src/
+          "$WIN_TAR" -xf "$wheel_file" -C src/ ansys/dpf/gate/generated ansys/dpf/gate/__init__.py
           chmod -R 777 src/ansys/dpf/gate
           git add -f src/ansys/dpf/gate
 
@@ -95,7 +100,7 @@ jobs:
           wheel_file=$(find ./dpf-standalone/v${ANSYS_VERSION_INPUT}/dist -name "ansys_dpf_gatebin-*linux1*"  -type f)
           echo $wheel_file
           rm -r src/ansys/dpf/gatebin
-          unzip -o $wheel_file "ansys/**/*" -d src/
+          "$WIN_TAR" -xf "$wheel_file" -C src/ ansys
           chmod -R 777 src/ansys/dpf/gatebin
 
       - name: "Update ansys-dpf-gatebin win"
@@ -105,7 +110,7 @@ jobs:
         run: |
           wheel_file=$(find ./dpf-standalone/v${ANSYS_VERSION_INPUT}/dist -name "ansys_dpf_gatebin-*win*"  -type f)
           echo $wheel_file
-          unzip -o $wheel_file "ansys/**/*" -d src/
+          "$WIN_TAR" -xf "$wheel_file" -C src/ ansys
           chmod -R 777 src/ansys/dpf/gatebin
           git add -f src/ansys/dpf/gatebin
 
