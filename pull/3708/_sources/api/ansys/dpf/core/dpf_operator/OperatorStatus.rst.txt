@@ -1,0 +1,87 @@
+
+
+
+
+
+
+:class:`OperatorStatus`
+=======================
+
+
+.. py:class:: ansys.dpf.core.dpf_operator.OperatorStatus(*args, **kwds)
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   Evaluation status of an operator.
+
+
+
+.. py:currentmodule:: OperatorStatus
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~not_up_to_date`
+            - 
+          * - :py:attr:`~up_to_date`
+            - 
+          * - :py:attr:`~up_to_date_with_no_data`
+            - 
+          * - :py:attr:`~failed`
+            - 
+          * - :py:attr:`~running`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.dpf.core.dpf_operator import OperatorStatus
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: not_up_to_date
+   :value: 0
+
+
+.. py:attribute:: up_to_date
+   :value: 1
+
+
+.. py:attribute:: up_to_date_with_no_data
+   :value: 2
+
+
+.. py:attribute:: failed
+   :value: 3
+
+
+.. py:attribute:: running
+   :value: 4
+
+
+
+
+
+
