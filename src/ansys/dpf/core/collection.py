@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from typing import Type, TypeVar
 
-from ansys.dpf.core import errors, server as server_module
+from ansys.dpf.core import server as server_module
 from ansys.dpf.core.any import Any
 from ansys.dpf.core.collection_base import CollectionBase
 from ansys.dpf.core.common import create_dpf_instance
@@ -50,10 +50,6 @@ class Collection(CollectionBase[T]):
         global server.
     entries_type: type
         Type of the entries in the collection.
-
-    Notes
-    -----
-    Class available with server's version starting at 8.1 (Ansys 2024 R2 pre1).
     """
 
     def __init__(self, collection=None, server=None, entries_type: type = None):
@@ -61,8 +57,6 @@ class Collection(CollectionBase[T]):
         self._server = server_module.get_or_create_server(
             collection._server if isinstance(collection, Collection) else server
         )
-        if not self._server.meet_version("8.1"):
-            raise errors.DpfVersionNotSupported("8.1")
 
         super().__init__(collection=collection, server=server)
         if entries_type is not None:

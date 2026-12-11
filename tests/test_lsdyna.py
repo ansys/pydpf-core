@@ -23,10 +23,7 @@
 import numpy as np
 
 from ansys.dpf import core as dpf
-from conftest import (
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_7_1,
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_2027_1_PRE0,
-)
+from conftest import SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_2027_1_PRE0
 
 
 def test_lsdyna_generic(d3plot_files):
@@ -92,12 +89,8 @@ def test_lsdyna_generic(d3plot_files):
     global_velocity_model = model.results.global_velocity().eval()
 
     assert np.allclose(global_velocity_fc[0].data[0], global_velocity_model[0].data[0])
-    if SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_7_1:
-        assert global_velocity_fc[0].unit == "mm/s"
-        assert global_velocity_model[0].unit == "mm/s"
-    else:
-        assert global_velocity_fc[0].unit == "mm*Hz"
-        assert global_velocity_model[0].unit == "mm*Hz"
+    assert global_velocity_fc[0].unit == "mm/s"
+    assert global_velocity_model[0].unit == "mm/s"
 
     # ------------------------------------------------- Initial Coordinates
 

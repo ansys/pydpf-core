@@ -35,14 +35,12 @@ from ansys.dpf.core import server as server_module
 from ansys.dpf.core._cleanup import release_dpf_object
 from ansys.dpf.core.changelog import Changelog
 from ansys.dpf.core.check_version import (
-    server_meet_version,
-    server_meet_version_and_raise,
     version_requires,
 )
 from ansys.dpf.core.common import types, types_enum_to_types
 from ansys.dpf.core.config import Config
 from ansys.dpf.core.config_proxy import _ConfigProxy
-from ansys.dpf.core.errors import DPFServerException, DpfVersionNotSupported
+from ansys.dpf.core.errors import DPFServerException
 from ansys.dpf.core.inputs import Inputs
 from ansys.dpf.core.operator_specification import Specification
 from ansys.dpf.core.outputs import Output, Outputs, _Outputs
@@ -261,7 +259,6 @@ class Operator:
         pass
 
     @property
-    @version_requires("3.0")
     def progress_bar(self) -> bool:
         """Enable or disable progress bar display when requesting the operator's output.
 
@@ -339,7 +336,6 @@ class Operator:
             errormsg = f"input type {inpt.__class__} cannot be connected"
             raise TypeError(errormsg)
 
-    @version_requires("6.2")
     def connect_operator_as_input(self, pin, op):
         """Connect an operator as an input on a pin.
 
@@ -365,32 +361,21 @@ class Operator:
 
     @staticmethod
     def _getoutput_string_as_bytes(operator_instance, pin):
-        if server_meet_version("8.0", operator_instance._server):
-            size = integral_types.MutableUInt64(0)
-            return operator_instance._api.operator_getoutput_string_with_size(
-                operator_instance, pin, size
-            )
-        else:
-            return operator_instance._api.operator_getoutput_string(operator_instance, pin)
+        size = integral_types.MutableUInt64(0)
+        return operator_instance._api.operator_getoutput_string_with_size(
+            operator_instance, pin, size
+        )
 
     @staticmethod
     def _getoutput_bytes(operator_instance, pin):
-        server_meet_version_and_raise(
-            "8.0",
-            operator_instance._server,
-            "output of type bytes available with server's version starting at 8.0 (Ansys 2024R2).",
-        )
         return Operator._getoutput_string_as_bytes(operator_instance, pin)
 
     @staticmethod
     def _connect_string_as_bytes(operator_instance, pin, str):
-        if server_meet_version("8.0", operator_instance._server):
-            size = integral_types.MutableUInt64(len(str))
-            return operator_instance._api.operator_connect_string_with_size(
-                operator_instance, pin, str, size
-            )
-        else:
-            return operator_instance._api.operator_connect_string(operator_instance, pin, str)
+        size = integral_types.MutableUInt64(len(str))
+        return operator_instance._api.operator_connect_string_with_size(
+            operator_instance, pin, str, size
+        )
 
     @property
     def _type_to_output_method(self):
@@ -617,7 +602,7 @@ class Operator:
             Output of the operator.
         """
         output_type = _write_output_type_to_type(output_type)
-        if self._server.meet_version("3.0") and self.progress_bar:
+        if self.progress_bar:
             self._server.session.add_operator(self, pin, "operator")
             self._progress_thread = self._server.session.listen_to_progress()
         if output_type is None:
@@ -1045,15 +1030,11 @@ def available_operator_names(server=None):
 
     Notes
     -----
-    Function available with server's version starting at 3.0. Not available for server
-    of type GrpcServer.
+    Not available for server of type GrpcServer.
 
     """
     if server is None:
         server = server_module._global_server()
-
-    if not server.meet_version("3.0"):
-        raise DpfVersionNotSupported("3.0")
 
     api = server.get_api_for_type(
         capi=data_processing_capi.DataProcessingCAPI,

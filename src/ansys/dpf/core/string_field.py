@@ -26,7 +26,7 @@ from typing import List
 
 import numpy as np
 
-from ansys.dpf.core import errors, scoping, server as server_module
+from ansys.dpf.core import scoping, server as server_module
 from ansys.dpf.core.common import _get_size_of_list, locations, natures
 from ansys.dpf.core.field_base import _FieldBase
 from ansys.dpf.gate import (
@@ -64,10 +64,6 @@ class StringField(_FieldBase):
     >>> pfield.scoping = scop
     >>> list_data = ["water", "oil", "gaz", "paint", "air"]
     >>> pfield.data = list_data
-
-    Notes
-    -----
-    Class available with server's version starting at 5.0 (Ansys 2023R1).
     """
 
     def __init__(
@@ -79,8 +75,6 @@ class StringField(_FieldBase):
         self._server = server_module.get_or_create_server(
             string_field._server if isinstance(string_field, StringField) else server
         )
-        if string_field is None and not self._server.meet_version("5.0"):
-            raise errors.DpfVersionNotSupported("5.0")
         super().__init__(
             nentities=nentities,
             nature=natures.scalar,

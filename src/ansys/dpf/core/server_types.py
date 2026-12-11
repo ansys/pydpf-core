@@ -56,7 +56,7 @@ from ansys.dpf.core._version import (
     min_server_version,
     server_to_ansys_version,
 )
-from ansys.dpf.core.check_version import get_server_version, meets_version, version_requires
+from ansys.dpf.core.check_version import get_server_version, meets_version
 from ansys.dpf.core.server_context import AvailableServerContexts, ServerContext
 from ansys.dpf.gate import data_processing_grpcapi, load_api
 
@@ -523,7 +523,6 @@ class BaseServer(abc.ABC):
         pass
 
     @property
-    @version_requires("7.0")
     def plugins(self) -> dict:
         """Return the list of plugins loaded on the server."""
         return core.settings.get_runtime_core_config(self)._data_tree.to_dict()["loaded_plugins"]
@@ -629,12 +628,7 @@ class BaseServer(abc.ABC):
         )
 
     def release(self):
-        """Clear the available Operators and Releases licenses when necessary.
-
-        Notes
-        -----
-        Available with server's version starting at 6.0 (Ansys 2023R2).
-        """
+        """Clear the available Operators and Releases licenses when necessary."""
         self._base_service.release_dpf()
 
     def apply_context(self, context):
@@ -646,10 +640,6 @@ class BaseServer(abc.ABC):
         ----------
         context : ServerContext
             The context allows to choose which capabilities are available server side.
-
-        Notes
-        -----
-        Available with server's version starting at 6.0 (Ansys 2023R2).
         """
         self._base_service.apply_context(context)
         self._context = context

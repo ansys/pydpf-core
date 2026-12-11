@@ -26,7 +26,7 @@ import warnings
 
 import numpy as np
 
-from ansys.dpf.core import errors, scoping, server as server_module
+from ansys.dpf.core import scoping, server as server_module
 from ansys.dpf.core.common import _get_size_of_list, locations
 from ansys.dpf.core.field_base import _FieldBase
 from ansys.dpf.core.field_definition import FieldDefinition
@@ -100,10 +100,6 @@ class CustomTypeField(_FieldBase):
     >>> float_field = dpf.CustomTypeField(unitary_type=np.float32)
     >>> float_field.is_of_type(np.float32)
     True
-
-    Notes
-    -----
-    Class available with server's version starting at 5.0 (Ansys 2023R1).
     """
 
     def __init__(
@@ -117,8 +113,6 @@ class CustomTypeField(_FieldBase):
         self._server = server_module.get_or_create_server(
             field._server if isinstance(field, CustomTypeField) else server
         )
-        if field is None and not self._server.meet_version("5.0"):
-            raise errors.DpfVersionNotSupported("5.0")
         if unitary_type is not None:
             self._type = np.dtype(unitary_type)
             try:

@@ -534,7 +534,6 @@ def test_connect_get_output_data_tree_operator(server_type):
     assert d_out.get_as("name") == "Paul"
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_connect_get_output_generic_data_container_operator(server_type):
     inpt = dpf.core.GenericDataContainer(server=server_type)
     wf = dpf.core.Workflow(server=server_type)
@@ -948,9 +947,6 @@ def deep_copy_using_workflow(dpf_entity, server, stream_type=1):
     return deserializer.get_output(1, output_type)
 
 
-@pytest.mark.skipif(
-    not conftest.SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_connect_get_output_big_strings(server_type, server_in_process):
     data = np.random.random(100000)
     field_a = dpf.core.field_from_array(data, server=server_type)
@@ -960,9 +956,6 @@ def test_connect_get_output_big_strings(server_type, server_in_process):
     assert np.allclose(out.data, data)
 
 
-@pytest.mark.skipif(
-    not conftest.SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_connect_get_output_big_strings(server_type, server_type_remote_process):
     data = np.random.random(100000)
     field_a = dpf.core.field_from_array(data, server=server_type)
@@ -972,7 +965,6 @@ def test_connect_get_output_big_strings(server_type, server_type_remote_process)
     assert np.allclose(out.data, data)
 
 
-@conftest.raises_for_servers_version_under("8.0")
 def test_connect_get_non_ascii_string(server_type):
     str = "\N{GREEK CAPITAL LETTER DELTA}"
     str_out = deep_copy_using_workflow(str, server_type)

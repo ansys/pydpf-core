@@ -25,12 +25,10 @@
 import numpy as np
 
 from ansys.dpf.core import scoping
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import face_properties
 from ansys.dpf.core.elements import element_types
 
 
-@version_requires("7.0")
 class Face:
     """
     Contains all properties of a face of a mesh.
@@ -63,11 +61,7 @@ class Face:
     List the coordinates belonging to the first node of the face.
 
     >>> face.nodes[0].coordinates
-    [-0.030426240620025163, -0.05908951107677226, -0.034248966723680496]
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (2024 R1 pre0).
+    [-0.029409373585191762, -0.057720036397788055, -0.03438000753521919]
     """
 
     def __init__(self, mesh, faceid, index, nodes):
@@ -94,7 +88,7 @@ class Face:
         >>> faces = model.metadata.meshed_region.faces
         >>> face = faces[0]
         >>> face.node_ids
-        [11291, 11416, 11455, 11325]
+        [11325, 11455, 11416, 11291]
 
         """
         return [node.id for node in self._nodes]
@@ -215,7 +209,6 @@ class Face:
         return list
 
 
-@version_requires("7.0")
 class Faces:
     """
     Contains faces belonging to a meshed region.
@@ -233,10 +226,6 @@ class Faces:
     >>> faces = model.metadata.meshed_region.faces
     >>> faces.n_faces
     44242
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (2024 R1 pre0).
     """
 
     def __init__(self, mesh):
@@ -393,7 +382,7 @@ class Faces:
         >>> faces = model.metadata.meshed_region.faces
         >>> field = faces.faces_nodes_connectivity_field
         >>> field.get_entity_data(1)
-        DPFArray([11415, 11347, 11387, 11454])
+        DPFArray([11454, 11387, 11347, 11415], dtype=int32)
 
         """
         return self._mesh.property_field(face_properties.faces_nodes_connectivity)

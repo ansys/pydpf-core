@@ -22,7 +22,7 @@
 
 """GenericSupport."""
 
-from ansys.dpf.core import errors, field, property_field, string_field
+from ansys.dpf.core import field, property_field, string_field
 from ansys.dpf.core.support import Support
 from ansys.dpf.gate import generic_support_capi, generic_support_grpcapi
 
@@ -58,17 +58,10 @@ class GenericSupport(Support):
     >>> support.available_prop_field_supported_properties()
     ['type']
     >>> field = support.field_support_by_property("viscosity")
-
-    Notes
-    -----
-    Class available with server's version starting at 5.0 (Ansys 2023R1).
     """
 
     def __init__(self, name: str = "", generic_support=None, server=None):
         super(GenericSupport, self).__init__(support=generic_support, server=server)
-
-        if not self._server.meet_version("5.0"):
-            raise errors.DpfVersionNotSupported("5.0")
 
         # step 2: get api
         self._api = self._server.get_api_for_type(

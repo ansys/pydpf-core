@@ -34,11 +34,7 @@ import numpy
 from ansys import dpf
 from ansys.dpf.core import dpf_operator, inputs, outputs, server as server_module
 from ansys.dpf.core._cleanup import release_dpf_object
-from ansys.dpf.core.check_version import (
-    server_meet_version,
-    server_meet_version_and_raise,
-    version_requires,
-)
+from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.server_types import AnyServerType
 from ansys.dpf.gate import (
     data_processing_capi,
@@ -122,7 +118,6 @@ class Workflow:
         return self._api_instance
 
     @property
-    @version_requires("3.0")
     def progress_bar(self) -> bool:
         """Enable or disable progress bar display when requesting workflow output (default: True)."""
         return self._progress_bar
@@ -144,32 +139,21 @@ class Workflow:
 
     @staticmethod
     def _getoutput_string_as_bytes(workflow_instance, pin):
-        if server_meet_version("8.0", workflow_instance._server):
-            size = integral_types.MutableUInt64(0)
-            return workflow_instance._api.work_flow_getoutput_string_with_size(
-                workflow_instance, pin, size
-            )
-        else:
-            return workflow_instance._api.work_flow_getoutput_string(workflow_instance, pin)
+        size = integral_types.MutableUInt64(0)
+        return workflow_instance._api.work_flow_getoutput_string_with_size(
+            workflow_instance, pin, size
+        )
 
     @staticmethod
     def _getoutput_bytes(workflow_instance, pin):
-        server_meet_version_and_raise(
-            "8.0",
-            workflow_instance._server,
-            "output of type bytes available with server's version starting at 8.0 (Ansys 2024R2).",
-        )
         return Workflow._getoutput_string_as_bytes(workflow_instance, pin)
 
     @staticmethod
     def _connect_string_as_bytes(workflow_instance, pin, str):
-        if server_meet_version("8.0", workflow_instance._server):
-            size = integral_types.MutableUInt64(len(str))
-            return workflow_instance._api.work_flow_connect_string_with_size(
-                workflow_instance, pin, str, size
-            )
-        else:
-            return workflow_instance._api.work_flow_connect_string(workflow_instance, pin, str)
+        size = integral_types.MutableUInt64(len(str))
+        return workflow_instance._api.work_flow_connect_string_with_size(
+            workflow_instance, pin, str, size
+        )
 
     def connect(self, pin_name, inpt, pin_out=0):
         """Connect an input on the workflow using a pin name.
@@ -716,7 +700,6 @@ class Workflow:
             out.append(self._api.work_flow_output_by_index(self, i))
         return out
 
-    @version_requires("3.0")
     def connect_with(
         self,
         left_workflow: Workflow,
@@ -796,10 +779,6 @@ class Workflow:
         >>> print(f"New {current_wf.output_names=}")
         New current_wf.output_names=['op1_output', 'op2_output', 'op3_output', 'op4_output']
 
-        Notes
-        -----
-        Function available with server's version starting at 3.0.
-
         """
         if output_input_names:
             if isinstance(output_input_names, tuple):
@@ -843,7 +822,6 @@ class Workflow:
         else:
             self._api.work_flow_connect_with(self, left_workflow)
 
-    @version_requires("3.0")
     def create_on_other_server(self, *args, **kwargs):
         """Create a new instance of a workflow on another server.
 
