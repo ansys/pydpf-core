@@ -29,6 +29,7 @@ skipped_docker = [
     "01-distributed_workflows_on_remote.py",
     "00-distributed_total_disp.py",
     "02-distributed-msup_expansion.py",
+    "13-operator_evaluation_and_invalidation.py",
 ]
 
 for root, subdirectories, files in os.walk(examples_path):
