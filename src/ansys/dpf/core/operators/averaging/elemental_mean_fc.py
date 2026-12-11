@@ -31,15 +31,17 @@ class elemental_mean_fc(Operator):
     would have an elshape label depending on the e_shell_layer and
     merge_solid_shell inputs (if e_shell_layer is not specified, the fields
     are split; if it is specified, the fields can be split based on
-    merge_solid_shell).If collapseShellLayers is true, all available shell
+    merge_solid_shell). If collapseShellLayers is true, all available shell
     layers are collapsed and shells and solid fields are always merged.
+    Fields mixing layouts or holding several plies keep one result per ply
+    and position.
 
 
     Inputs
     ------
     fields_container: FieldsContainer
     collapse_shell_layers: bool, optional
-        If true, the data across different shell layers is averaged as well (default is false).
+        If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.
     force_averaging: bool, optional
         If true you average, if false you just sum.
     scoping: Scoping or ScopingsContainer, optional
@@ -136,8 +138,10 @@ fields could be split by element shape and the output fields container
 would have an elshape label depending on the e_shell_layer and
 merge_solid_shell inputs (if e_shell_layer is not specified, the fields
 are split; if it is specified, the fields can be split based on
-merge_solid_shell).If collapseShellLayers is true, all available shell
+merge_solid_shell). If collapseShellLayers is true, all available shell
 layers are collapsed and shells and solid fields are always merged.
+Fields mixing layouts or holding several plies keep one result per ply
+and position.
 """
         spec = Specification(
             description=description,
@@ -152,7 +156,7 @@ layers are collapsed and shells and solid fields are always merged.
                     name="collapse_shell_layers",
                     type_names=["bool"],
                     optional=True,
-                    document=r"""If true, the data across different shell layers is averaged as well (default is false).""",
+                    document=r"""If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.""",
                 ),
                 2: PinSpecification(
                     name="force_averaging",
@@ -318,7 +322,7 @@ class InputsElementalMeanFc(_Inputs):
     def collapse_shell_layers(self) -> Input[bool]:
         r"""Allows to connect collapse_shell_layers input to the operator.
 
-        If true, the data across different shell layers is averaged as well (default is false).
+        If true, shell layers are averaged as well (default is false): every ply and position is reduced to one result (homogeneous output on eNoneLayer); averaging or summing follows force_averaging.
 
         Returns
         -------
