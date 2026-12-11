@@ -398,7 +398,7 @@ class Scoping:
 
     def __iter__(self):
         """Return an iterator over the scoping ids."""
-        return self.ids.__iter__()
+        return iter(self.get_ids())
 
     def __getitem__(self, key):
         """Retrieve the ID at a requested index."""
