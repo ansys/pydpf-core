@@ -497,3 +497,24 @@ class OperatorGRPCAPI(operator_abstract_api.OperatorAbstractAPI):
             out = out.result()
         else:
             out = _get_stub(op._server).Get(request)
+
+    @staticmethod
+    def operator_status(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.GetStatusRequest()
+        request.op.CopyFrom(op._internal_obj)
+        return _get_stub(op._server).GetStatus(request).status
+
+    @staticmethod
+    def operator_get_status(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.GetStatusRequest()
+        request.op.CopyFrom(op._internal_obj)
+        return _get_stub(op._server).GetStatus(request).status
+
+    @staticmethod
+    def operator_invalidate(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.InvalidateRequest()
+        request.op.CopyFrom(op._internal_obj)
+        _get_stub(op._server).Invalidate(request)
