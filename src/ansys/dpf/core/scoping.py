@@ -212,7 +212,7 @@ class Scoping:
         else:
             self._api.scoping_set_ids(self, ids, len(ids))
 
-    def _get_ids(self, np_array=None):  ############################################################
+    def _get_ids(self, np_array=None):
         """Return an array of scoping ids.
 
         Returns
@@ -242,7 +242,7 @@ class Scoping:
 
     def get_ids(
         self, np_array: bool = False
-    ) -> Union[list[int], DPFArray]:  #####################################################
+    ) -> Union[list[int], DPFArray]:
         """Return the list of entity IDs in the scoping as a list or as a numpy.ndarray.
 
         Parameters
@@ -333,7 +333,7 @@ class Scoping:
         return self._get_index(id)
 
     @property
-    def ids(self) -> Union[DPFArray, list[int]]:  ################################################
+    def ids(self) -> Union[DPFArray, list[int]]:
         """Retrieve the entity IDs in the scoping.
 
         Returns
