@@ -45,7 +45,11 @@ from ansys.dpf.core.server import (
     shutdown_all_session_servers,
     start_local_server,
 )
-from ansys.dpf.core.server_factory import CommunicationProtocols, GrpcMode, ServerConfig
+from ansys.dpf.core.server_factory import (
+    DEFAULT_GRPC_MODE,
+    CommunicationProtocols,
+    ServerConfig,
+)
 from conftest import (
     SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0,
     SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_10_0,
@@ -230,11 +234,7 @@ def test_busy_port(remote_config_server_type):
     my_serv = start_local_server(config=remote_config_server_type)
     busy_port = my_serv.port
     with pytest.raises(errors.InvalidPortError):
-        grpc_mode = (
-            GrpcMode.Insecure
-            if os.environ.get("DPF_DEFAULT_GRPC_MODE", "") == "insecure"
-            else GrpcMode.mTLS
-        )
+        grpc_mode = os.environ.get("DPF_DEFAULT_GRPC_MODE") or DEFAULT_GRPC_MODE
         server_types.launch_dpf(
             ansys_path=dpf.core.misc.get_ansys_path(), port=busy_port, grpc_mode=grpc_mode
         )

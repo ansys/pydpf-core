@@ -120,8 +120,16 @@ jobs:
       matrix:
         python-version: ${{ fromJSON(needs.setup.outputs.python_versions) }}
         os: ["windows-latest", "ubuntu-latest"]
+        # insecure runs the full suite, secure modes only re-run server start/connection tests.
+        grpc-mode: ["insecure", "mtls", "localsecure"]
+        exclude:
+          # LocalSecure (WNUA) is Windows only
+          - os: "ubuntu-latest"
+            grpc-mode: "localsecure"
     env:
       ANSYS_DPF_WHEEL_PLATFORM: ${{ inputs.test_any == 'true' && 'any' || '' }}
+      # localsecure (WNUA) is the Windows default: leave the override empty to exercise default channel creation.
+      DPF_DEFAULT_GRPC_MODE: ${{ matrix.grpc-mode != 'localsecure' && matrix.grpc-mode || '' }}
       UV_PYTHON: ${{ matrix.python-version }}
       # `uv sync` is run explicitly below, this variable is needed to prevent re-syncing on `uv run`.
       UV_NO_SYNC: "1"
@@ -138,6 +146,14 @@ jobs:
         run: |
           echo "ANSYS_DPF_ACCEPT_LA=Y" >> $GITHUB_ENV
           echo "ANSYSLMD_LICENSE_FILE=1055@${LICENSE_SERVER}" >> $GITHUB_ENV
+
+      - name: "Generate mTLS certificates"
+        if: matrix.grpc-mode == 'mtls'
+        shell: bash
+        run: |
+          CERTS_DIR="${RUNNER_TEMP}/dpf_grpc_certs"
+          bash .ci/generate_mtls_certs.sh "${CERTS_DIR}"
+          echo "ANSYS_GRPC_CERTIFICATES=${CERTS_DIR}" >> $GITHUB_ENV
 
       - name: "Setup Python"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -182,16 +198,15 @@ jobs:
           skip-python-dependencies-install: "true"
 
       - name: "Test Docstrings"
-        if: (inputs.DOCSTRING == 'true')
+        if: (inputs.DOCSTRING == 'true' && matrix.grpc-mode == 'insecure')
         shell: bash
         env:
           DPF_STANDALONE_REQUIREMENT: ${{ steps.dpf-standalone.outputs.requirement }}
         run: |
-          export DPF_DEFAULT_GRPC_MODE=insecure
           uv run tox -e test-docstrings,kill-servers
 
       - name: "Upload Docstring Test Results"
-        if: (inputs.DOCSTRING == 'true')
+        if: (inputs.DOCSTRING == 'true' && matrix.grpc-mode == 'insecure')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.PACKAGE_NAME }}_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.standalone_suffix }}_doctest_${{ runner.os }}
@@ -212,7 +227,6 @@ jobs:
           max_attempts: 2
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
             uv run tox -e test-api_entry,kill-servers
 
       - name: "Test API test_server"
@@ -224,7 +238,6 @@ jobs:
           max_attempts: 2
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
             uv run tox -e test-server,kill-servers
 
       - name: "Test API test_remote_workflow"
@@ -236,7 +249,6 @@ jobs:
           max_attempts: 3
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
             uv run tox -e test-remote_workflow,kill-servers
 
       - name: "Test API test_remote_operator"
@@ -244,7 +256,6 @@ jobs:
         env:
           DPF_STANDALONE_REQUIREMENT: ${{ steps.dpf-standalone.outputs.requirement }}
         run: |
-          export DPF_DEFAULT_GRPC_MODE=insecure
           uv run tox -e test-remote_operator,kill-servers
 
       - name: "Test API test_workflow"
@@ -256,7 +267,6 @@ jobs:
           max_attempts: 4
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
             uv run tox -e test-workflow,kill-servers
 
       - name: "Test API test_service"
@@ -268,20 +278,19 @@ jobs:
           max_attempts: 2
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
             uv run tox -e test-service,kill-servers
 
       - name: "Run compatible tests in parallel"
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         env:
           DPF_STANDALONE_REQUIREMENT: ${{ steps.dpf-standalone.outputs.requirement }}
+          TOX_LABEL: ${{ matrix.grpc-mode == 'insecure' && 'ciparalleltests' || 'cigrpcmodeparalleltests' }}
         with:
           timeout_minutes: 20
           max_attempts: 2
           shell: bash
           command: |
-            export DPF_DEFAULT_GRPC_MODE=insecure
-            uv run tox run-parallel -m ciparalleltests
+            uv run tox run-parallel -m "${TOX_LABEL}"
 
       - name: "Combine coverage results"
         shell: bash
@@ -291,7 +300,7 @@ jobs:
       - name: "Upload Test Results"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_pytest_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}
+          name: ${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_${{ matrix.grpc-mode }}_pytest_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}
           path: tests/junit/test-results.xml
 
       - name: "Upload coverage to Codecov"
@@ -300,8 +309,8 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }} # required
           report_type: coverage
           files: ./.tox/.cov/coverage.xml
-          name: ${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_pytest_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}.xml
-          flags: ${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }},${{ matrix.os }},${{ matrix.python-version }}${{ inputs.test_any == 'true' && ',any' || '' }}
+          name: ${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_${{ matrix.grpc-mode }}_pytest_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}.xml
+          flags: ${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }},${{ matrix.os }},${{ matrix.python-version }},${{ matrix.grpc-mode }}${{ inputs.test_any == 'true' && ',any' || '' }}
 
       - name: "Upload test analytics results to Codecov"
         if: ${{ !cancelled() }}
@@ -309,5 +318,5 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-          name: test_results_${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}
-          flags: ${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }},${{ matrix.os }},${{ matrix.python-version }}${{ inputs.test_any == 'true' && ',any' || '' }}
+          name: test_results_${{ env.PACKAGE_NAME }}_${{ matrix.python-version }}_${{ matrix.os }}_${{ matrix.grpc-mode }}_${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ inputs.test_any == 'true' && '_any' || '' }}
+          flags: ${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }},${{ matrix.os }},${{ matrix.python-version }},${{ matrix.grpc-mode }}${{ inputs.test_any == 'true' && ',any' || '' }}
