@@ -1615,6 +1615,22 @@ def test_operator_status_and_invalidate(server_type):
 
 
 @conftest.raises_for_servers_version_under("2027.2.0pre0")
+def test_operator_status_failed_until_invalidated(server_type):
+    data_sources = dpf.core.DataSources(server=server_type)
+    data_sources.set_result_file_path("does_not_exist.rst")
+    op = ops.result.displacement(data_sources=data_sources, server=server_type)
+    with pytest.raises(Exception):
+        op.run()
+    assert op.status == dpf.core.OperatorStatus.failed
+
+    op.run()
+    assert op.status == dpf.core.OperatorStatus.failed
+
+    op.invalidate()
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
 @pytest.mark.parametrize(
     "evaluate",
     [

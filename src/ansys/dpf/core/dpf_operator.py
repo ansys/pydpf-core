@@ -66,7 +66,30 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 class OperatorStatus(Enum):
-    """Evaluation status of an operator."""
+    """Evaluation status of an operator.
+
+    Attributes
+    ----------
+    not_up_to_date
+        The operator was never evaluated, one of its inputs was connected again,
+        or :func:`Operator.invalidate` was called. The next request for an output
+        evaluates the operator.
+    up_to_date
+        The operator was evaluated successfully and its outputs are cached.
+        Requesting an output returns the cached data without evaluating again.
+    up_to_date_with_no_data
+        The operator was evaluated successfully and its inputs did not change, but
+        its cached outputs were released to free memory. For example, a workflow
+        clears the outputs of the intermediate operators it does not need to keep.
+        Requesting an output evaluates the operator again.
+    failed
+        The last evaluation of the operator raised an error. The operator is not
+        evaluated again until it is invalidated: requesting an output raises an
+        error because no output is available. To try again, connect an input
+        again, call :func:`Operator.invalidate`, or use ``force_recompute=True``.
+    running
+        The operator, or one of the operators it depends on, is being evaluated.
+    """
 
     not_up_to_date = 0
     up_to_date = 1
@@ -737,9 +760,28 @@ class Operator:
     def status(self) -> OperatorStatus:
         """Evaluation status of the operator.
 
-        The status is ``OperatorStatus.up_to_date`` after the operator is evaluated.
-        It changes to ``OperatorStatus.not_up_to_date`` when an input changes or when
-        :func:`invalidate` is called.
+        The status also accounts for upstream operators: if this operator is up to
+        date but an operator connected to its inputs is not, the status of that
+        upstream operator is returned.
+
+        The possible values are:
+
+        - ``OperatorStatus.not_up_to_date``: the operator was never evaluated, an
+          input was connected again, or :func:`invalidate` was called. The next
+          request for an output evaluates it.
+        - ``OperatorStatus.up_to_date``: the operator was evaluated and its outputs
+          are cached. Requesting an output returns the cached data.
+        - ``OperatorStatus.up_to_date_with_no_data``: the operator was evaluated and
+          its inputs did not change, but its cached outputs were released to free
+          memory. Requesting an output evaluates it again.
+        - ``OperatorStatus.failed``: the last evaluation raised an error. The
+          operator is not evaluated again until it is invalidated. Call
+          :func:`invalidate`, connect an input again, or use
+          ``force_recompute=True``.
+        - ``OperatorStatus.running``: the operator, or an operator it depends on,
+          is being evaluated.
+
+        See :class:`OperatorStatus` for more details.
 
         Returns
         -------
