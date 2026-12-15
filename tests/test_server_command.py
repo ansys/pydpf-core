@@ -112,6 +112,20 @@ def test_formats_localsecure_mode():
     assert command.endswith("--mode 4")
 
 
+def test_default_mode_lets_server_choose():
+    command = _build_windows_command(certificates_dir=Path("certs"))
+
+    assert "--mode" not in command
+    assert command.endswith("--certs-dir certs")
+
+
+def test_default_mode_lets_server_choose():
+    command = _build_windows_command(certificates_dir=Path("certs"))
+
+    assert "--mode" not in command
+    assert command.endswith("--certs-dir certs")
+
+
 @pytest.mark.parametrize("env_mode", [GrpcMode.Insecure, GrpcMode.mTLS, GrpcMode.LocalSecure])
 def test_grpc_mode_environment_override(monkeypatch, env_mode):
     monkeypatch.setenv("DPF_DEFAULT_GRPC_MODE", env_mode)

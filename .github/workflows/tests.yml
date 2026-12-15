@@ -129,6 +129,7 @@ jobs:
     env:
       ANSYS_DPF_WHEEL_PLATFORM: ${{ inputs.test_any == 'true' && 'any' || '' }}
       # localsecure (WNUA) is the Windows default: leave the override empty to exercise default channel creation.
+      # Servers without WNUA support fall back to mTLS, hence certificates are also generated for this job.
       DPF_DEFAULT_GRPC_MODE: ${{ matrix.grpc-mode != 'localsecure' && matrix.grpc-mode || '' }}
       UV_PYTHON: ${{ matrix.python-version }}
       # `uv sync` is run explicitly below, this variable is needed to prevent re-syncing on `uv run`.
@@ -148,7 +149,7 @@ jobs:
           echo "ANSYSLMD_LICENSE_FILE=1055@${LICENSE_SERVER}" >> $GITHUB_ENV
 
       - name: "Generate mTLS certificates"
-        if: matrix.grpc-mode == 'mtls'
+        if: matrix.grpc-mode != 'insecure'
         shell: bash
         run: |
           CERTS_DIR="${RUNNER_TEMP}/dpf_grpc_certs"

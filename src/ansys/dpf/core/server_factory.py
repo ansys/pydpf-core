@@ -66,7 +66,9 @@ class GrpcMode:
 
 DEFAULT_COMMUNICATION_PROTOCOL = CommunicationProtocols.InProcess
 DEFAULT_LEGACY = False
-DEFAULT_GRPC_MODE = GrpcMode.LocalSecure if os.name == "nt" else GrpcMode.mTLS
+# ``None`` lets the DPF server and its client library pick their own default mode
+# (LocalSecure on Windows and mTLS on Linux for servers supporting WNUA, mTLS before).
+DEFAULT_GRPC_MODE = None
 DEFAULT_CERTIFICATES_DIR = None
 
 
