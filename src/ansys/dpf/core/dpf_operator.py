@@ -798,7 +798,14 @@ class Operator:
         >>> op.status
         <OperatorStatus.up_to_date: 1>
         """
-        return OperatorStatus(self._api.operator_get_status(self))
+        status = self._api.operator_get_status(self)
+        if status >= OperatorStatus.up_to_date_with_no_data.value and not self._server.meet_version(
+            "11.0"
+        ):
+            # Servers before 2026 R1 have no up_to_date_with_no_data value, so their
+            # failed and running values are shifted by one.
+            status += 1
+        return OperatorStatus(status)
 
     @version_requires("2027.2.0pre0")
     def invalidate(self):
