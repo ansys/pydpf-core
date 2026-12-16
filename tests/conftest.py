@@ -380,6 +380,9 @@ SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_2027_1_PRE0 = meets_version(
 SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_11_0 = meets_version(
     get_server_version(core._global_server()), "11.0"
 )
+# Servers before 2026 R1 (11.0) only support insecure gRPC.
+if not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_11_0:
+    os.environ["DPF_DEFAULT_GRPC_MODE"] = "insecure"
 SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_10_0 = meets_version(
     get_server_version(core._global_server()), "10.0"
 )
