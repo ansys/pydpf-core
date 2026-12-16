@@ -60,12 +60,24 @@ class GrpcMode:
 
     Insecure = "insecure"
     mTLS = "mtls"
+    LocalSecure = "localsecure"
+    """Windows Named User Authentication (WNUA): localhost only, restricted to the current user."""
 
 
 DEFAULT_COMMUNICATION_PROTOCOL = CommunicationProtocols.InProcess
 DEFAULT_LEGACY = False
-DEFAULT_GRPC_MODE = GrpcMode.mTLS
+# ``None`` lets the DPF server and its client library pick their own default mode
+# (LocalSecure on Windows and mTLS on Linux for servers supporting WNUA, mTLS before).
+DEFAULT_GRPC_MODE = None
 DEFAULT_CERTIFICATES_DIR = None
+
+
+def _resolve_grpc_mode(grpc_mode: str) -> str:
+    """Return the gRPC mode, overridden by the ``DPF_DEFAULT_GRPC_MODE`` environment variable."""
+    env_mode = os.environ.get("DPF_DEFAULT_GRPC_MODE", None)
+    if env_mode in (GrpcMode.Insecure, GrpcMode.mTLS, GrpcMode.LocalSecure):
+        return env_mode
+    return grpc_mode
 
 
 class DockerConfig:
@@ -289,7 +301,7 @@ class ServerConfig:
     grpc_mode:
         Grpc mode to use when launching DPF server.
         Can be one of the members of :class:`ansys.dpf.core.server_factory.GrpcMode`.
-        Defaults to mTLS authenticated mode.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated mode on Linux.
         More information available at :ref:`ref_dpf_server_secure_mode`.
     certificates_dir:
         Path to a directory containing the certificates to use for mTLS authentication.

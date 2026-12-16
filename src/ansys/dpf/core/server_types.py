@@ -146,8 +146,11 @@ def _build_launch_server_command(  # noqa: PLR0913
         run_cmd.extend(["--mode", "0"])
     elif grpc_mode == server_factory.GrpcMode.mTLS:
         run_cmd.extend(["--mode", "3"])
-        if certificates_dir is not None and isinstance(certificates_dir, Path):
-            run_cmd.extend(["--certs-dir", str(certificates_dir)])
+    elif grpc_mode == server_factory.GrpcMode.LocalSecure:
+        run_cmd.extend(["--mode", "4"])
+    # Without an explicit mode, the server may default to mTLS.
+    if grpc_mode in (server_factory.GrpcMode.mTLS, None) and isinstance(certificates_dir, Path):
+        run_cmd.extend(["--certs-dir", str(certificates_dir)])
 
     return subprocess.list2cmdline(run_cmd) if platform_name == "nt" else run_cmd
 
@@ -275,7 +278,7 @@ def launch_dpf(  # noqa: PLR0913
     grpc_mode:
         Grpc mode to use when launching DPF server.
         Can be one of the members of :class:`ansys.dpf.core.server_factory.GrpcMode`.
-        Defaults to mTLS authenticated mode.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated mode on Linux.
     certificates_dir:
         Path to a directory containing the certificates to use for mTLS authentication.
     """
@@ -878,7 +881,7 @@ class GrpcServer(CServer):
     grpc_mode:
         Grpc mode to use when launching DPF server.
         Can be one of the members of :class:`ansys.dpf.core.server_factory.GrpcMode`.
-        Defaults to mTLS authenticated mode.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated mode on Linux.
     certificates_dir:
         Path to a directory containing the certificates to use for mTLS authentication.
     """
@@ -902,10 +905,8 @@ class GrpcServer(CServer):
         from ansys.dpf.core import settings
         from ansys.dpf.core.misc import is_pypim_configured
 
-        self._grpc_mode = deepcopy(grpc_mode)
+        self._grpc_mode = server_factory._resolve_grpc_mode(deepcopy(grpc_mode))
         self._certs_dir = certificates_dir
-        if os.environ.get("DPF_DEFAULT_GRPC_MODE", None) == "insecure":
-            self._grpc_mode = server_factory.GrpcMode.Insecure
 
         self.live = False
         super().__init__(ansys_path=ansys_path, load_operators=load_operators)
@@ -957,12 +958,11 @@ class GrpcServer(CServer):
 
         client_config = settings.get_runtime_client_config(server=self)
 
-        if self._grpc_mode == server_factory.GrpcMode.Insecure:
-            client_config.grpc_mode = "insecure"
-        elif self._grpc_mode == server_factory.GrpcMode.mTLS:
-            client_config.grpc_mode = "mtls"
-            if self._certs_dir is not None and len(str(self._certs_dir)) > 0:
-                client_config.grpc_certs_dir = str(self._certs_dir)
+        # The client library shares the server install, so without a mode both use the same default.
+        if self._grpc_mode:
+            client_config.grpc_mode = self._grpc_mode
+        if self._grpc_mode != server_factory.GrpcMode.Insecure and self._certs_dir:
+            client_config.grpc_certs_dir = str(self._certs_dir)
 
         # store port and ip for later reference
         self._client.set_address(address, self)
@@ -1380,7 +1380,7 @@ class LegacyGrpcServer(BaseServer):
     grpc_mode:
         Grpc mode to use when launching DPF server.
         Can be one of the members of :class:`ansys.dpf.core.server_factory.GrpcMode`.
-        Defaults to mTLS authenticated mode.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated mode on Linux.
     certificates_dir:
         Path to a directory containing the certificates to use for mTLS authentication.
     """
@@ -1404,10 +1404,11 @@ class LegacyGrpcServer(BaseServer):
         # Use ansys.grpc.dpf
         from ansys.dpf.core.misc import is_pypim_configured
 
-        self._grpc_mode = deepcopy(grpc_mode)
+        # The Python channel cannot follow the server default, use mTLS unless specified.
+        self._grpc_mode = (
+            server_factory._resolve_grpc_mode(deepcopy(grpc_mode)) or server_factory.GrpcMode.mTLS
+        )
         self._certs_dir = certificates_dir
-        if os.environ.get("DPF_DEFAULT_GRPC_MODE", None) == "insecure":
-            self._grpc_mode = server_factory.GrpcMode.Insecure
 
         self.live = False
         super().__init__()
@@ -1473,6 +1474,8 @@ class LegacyGrpcServer(BaseServer):
             self.channel = cyberchannel.create_channel(
                 transport_mode="mtls", host=ip, port=port, certs_dir=self._certs_dir
             )
+        elif self._grpc_mode == server_factory.GrpcMode.LocalSecure:
+            self.channel = cyberchannel.create_channel(transport_mode="wnua", host=ip, port=port)
 
         # store the address for later reference
         self._address = address

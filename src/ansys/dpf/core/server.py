@@ -47,9 +47,9 @@ from ansys.dpf.core import errors, server_context
 from ansys.dpf.core.misc import get_ansys_path
 from ansys.dpf.core.server_context import ServerContext
 from ansys.dpf.core.server_factory import (
+    DEFAULT_GRPC_MODE,
     CommunicationProtocols,
     DockerConfig,
-    GrpcMode,
     ServerConfig,
     ServerFactory,
 )
@@ -258,11 +258,11 @@ def start_local_server(  # noqa: PLR0912, PLR0913, PLR0915, C901
         passes, the connection fails.
     config:
         Manages the type of server connection to use. Forced to LegacyGrpc on macOS.
-        Defaults to mTLS authenticated gRPC connection.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated gRPC connection on Linux.
         Define the path to the mTLS authentication certificates here if needed.
         Define the default server authentication configuration with environment variables:
         - ANSYS_GRPC_CERTIFICATES: path to the certificates directory
-        - DPF_GRPC_MODE: gRPC authentication mode, options are 'mtls' and 'insecure'.
+        - DPF_GRPC_MODE: gRPC authentication mode, options are 'mtls', 'localsecure' and 'insecure'.
         More information available at :ref:`ref_dpf_server_secure_mode`.
     use_pypim_by_default:
         Whether to use PyPIM functionalities by default when a PyPIM environment is detected.
@@ -322,7 +322,7 @@ def start_local_server(  # noqa: PLR0912, PLR0913, PLR0915, C901
                 "ip" in server_init_signature.parameters.keys()
                 and "port" in server_init_signature.parameters.keys()
             ):
-                grpc_mode = GrpcMode.mTLS
+                grpc_mode = DEFAULT_GRPC_MODE
                 certs_dir = ""
                 if config is not None:
                     grpc_mode = config.grpc_mode
@@ -414,11 +414,11 @@ def connect_to_server(  # noqa: PLR0913
         passes, the connection fails.
     config:
         Manages the type of server connection to use. Forced to LegacyGrpc on macOS.
-        Defaults to mTLS authenticated gRPC connection.
+        Defaults to LocalSecure (WNUA) on Windows and mTLS authenticated gRPC connection on Linux.
         Define the path to the mTLS authentication certificates here if needed.
         Define the default server authentication configuration with environment variables:
         - ANSYS_GRPC_CERTIFICATES: path to the certificates directory
-        - DPF_GRPC_MODE: gRPC authentication mode, options are 'mtls' and 'insecure'.
+        - DPF_GRPC_MODE: gRPC authentication mode, options are 'mtls', 'localsecure' and 'insecure'.
         More information available at :ref:`ref_dpf_server_secure_mode`.
     context:
         Defines the settings that will be used to load DPF's plugins.
@@ -452,7 +452,7 @@ def connect_to_server(  # noqa: PLR0913
             "ip" in server_init_signature.parameters.keys()
             and "port" in server_init_signature.parameters.keys()
         ):
-            grpc_mode = GrpcMode.mTLS
+            grpc_mode = DEFAULT_GRPC_MODE
             certs_dir = ""
             if config is not None:
                 grpc_mode = config.grpc_mode

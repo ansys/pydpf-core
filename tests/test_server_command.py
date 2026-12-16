@@ -25,8 +25,10 @@
 
 from pathlib import Path
 
+import pytest
+
 from ansys.dpf.core.server_context import ServerContext
-from ansys.dpf.core.server_factory import GrpcMode
+from ansys.dpf.core.server_factory import GrpcMode, _resolve_grpc_mode
 from ansys.dpf.core.server_types import _build_launch_server_command
 
 
@@ -102,6 +104,39 @@ def test_formats_mtls_mode():
     command = _build_windows_command(grpc_mode=GrpcMode.mTLS)
 
     assert command.endswith("--mode 3")
+
+
+def test_formats_localsecure_mode():
+    command = _build_windows_command(grpc_mode=GrpcMode.LocalSecure)
+
+    assert command.endswith("--mode 4")
+
+
+def test_default_mode_lets_server_choose():
+    command = _build_windows_command(certificates_dir=Path("certs"))
+
+    assert "--mode" not in command
+    assert command.endswith("--certs-dir certs")
+
+
+def test_default_mode_lets_server_choose():
+    command = _build_windows_command(certificates_dir=Path("certs"))
+
+    assert "--mode" not in command
+    assert command.endswith("--certs-dir certs")
+
+
+@pytest.mark.parametrize("env_mode", [GrpcMode.Insecure, GrpcMode.mTLS, GrpcMode.LocalSecure])
+def test_grpc_mode_environment_override(monkeypatch, env_mode):
+    monkeypatch.setenv("DPF_DEFAULT_GRPC_MODE", env_mode)
+
+    assert _resolve_grpc_mode(GrpcMode.mTLS) == env_mode
+
+
+def test_grpc_mode_ignores_unknown_environment_value(monkeypatch):
+    monkeypatch.setenv("DPF_DEFAULT_GRPC_MODE", "unknown")
+
+    assert _resolve_grpc_mode(GrpcMode.Insecure) == GrpcMode.Insecure
 
 
 def test_windows_quotes_certificates_directory_with_spaces():
