@@ -59,15 +59,16 @@ class on_reduced_coordinates(Operator):
 
     **Field location handling**: - **Nodal fields**: Interpolates using node
     values and shape functions - **Elemental nodal fields**: Interpolates
-    using values already defined at element nodes (per element) - **Shell
-    layers**: For shell elements with multiple layers, interpolation is
-    performed separately for each layer
+    using values already defined at element nodes (per element) -
+    **Elemental fields**: Takes the constant value of the element at every
+    point inside it - **Shell layers**: Interpolates each shell layer
+    separately, without blending through the thickness.
 
 
     Inputs
     ------
     fields_container: FieldsContainer
-        Fields container with field results to interpolate. Can contain nodal or elemental nodal fields. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.
+        Fields container with Nodal, ElementalNodal or Elemental results to interpolate; fields with another location are rejected. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.
     reduced_coordinates: Field or FieldsContainer
         Reduced (natural/parametric) coordinates in reference element space where interpolation will be performed. Typically obtained from the 'find_reduced_coordinates' operator. For a 3D element, this is a 3-component vector field $(\xi, \eta, \zeta)$. Each coordinate set corresponds to a point inside an element.
     element_ids: ScopingsContainer
@@ -80,7 +81,7 @@ class on_reduced_coordinates(Operator):
     Outputs
     -------
     fields_container: FieldsContainer
-        Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. Shell layer data (if present) is interpolated separately for each layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if its element ID is not found in the mesh or, for nodal fields, if any of the element's nodes has no data in the field.
+        Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. For shell fields, each point retains a separate value for each sampled layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if the mesh or field lacks the required element, or if a required node has no data in a nodal field.
 
     Examples
     --------
@@ -179,9 +180,10 @@ included for higher accuracy.
 
 **Field location handling**: - **Nodal fields**: Interpolates using node
 values and shape functions - **Elemental nodal fields**: Interpolates
-using values already defined at element nodes (per element) - **Shell
-layers**: For shell elements with multiple layers, interpolation is
-performed separately for each layer
+using values already defined at element nodes (per element) -
+**Elemental fields**: Takes the constant value of the element at every
+point inside it - **Shell layers**: Interpolates each shell layer
+separately, without blending through the thickness.
 """
         spec = Specification(
             description=description,
@@ -190,7 +192,7 @@ performed separately for each layer
                     name="fields_container",
                     type_names=["fields_container"],
                     optional=False,
-                    document=r"""Fields container with field results to interpolate. Can contain nodal or elemental nodal fields. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.""",
+                    document=r"""Fields container with Nodal, ElementalNodal or Elemental results to interpolate; fields with another location are rejected. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.""",
                 ),
                 1: PinSpecification(
                     name="reduced_coordinates",
@@ -222,7 +224,7 @@ performed separately for each layer
                     name="fields_container",
                     type_names=["fields_container"],
                     optional=False,
-                    document=r"""Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. Shell layer data (if present) is interpolated separately for each layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if its element ID is not found in the mesh or, for nodal fields, if any of the element's nodes has no data in the field.""",
+                    document=r"""Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. For shell fields, each point retains a separate value for each sampled layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if the mesh or field lacks the required element, or if a required node has no data in a nodal field.""",
                 ),
             },
         )
@@ -319,7 +321,7 @@ class InputsOnReducedCoordinates(_Inputs):
     def fields_container(self) -> Input[FieldsContainer]:
         r"""Allows to connect fields_container input to the operator.
 
-        Fields container with field results to interpolate. Can contain nodal or elemental nodal fields. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.
+        Fields container with Nodal, ElementalNodal or Elemental results to interpolate; fields with another location are rejected. If fields have mesh support attached, it will be used; otherwise, the `mesh` pin must be connected.
 
         Returns
         -------
@@ -444,7 +446,7 @@ class OutputsOnReducedCoordinates(_Outputs):
     def fields_container(self) -> Output[FieldsContainer]:
         r"""Allows to get fields_container output of the operator
 
-        Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. Shell layer data (if present) is interpolated separately for each layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if its element ID is not found in the mesh or, for nodal fields, if any of the element's nodes has no data in the field.
+        Fields container with interpolated field values at the specified reduced coordinates. Output fields have nodal location and preserve the component structure of input fields. For shell fields, each point retains a separate value for each sampled layer. The number of entities in each output field may be less than the number of input reduced coordinates: a coordinate is omitted if the mesh or field lacks the required element, or if a required node has no data in a nodal field.
 
         Returns
         -------
