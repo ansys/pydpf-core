@@ -65,6 +65,39 @@ if TYPE_CHECKING:  # pragma: no cover
     from ansys.dpf.core.server import AnyServerType
 
 
+class OperatorStatus(Enum):
+    """Evaluation status of an operator.
+
+    Attributes
+    ----------
+    not_up_to_date
+        The operator was never evaluated, one of its inputs was connected again,
+        or :func:`Operator.invalidate` was called. The next request for an output
+        evaluates the operator.
+    up_to_date
+        The operator was evaluated successfully and its outputs are cached.
+        Requesting an output returns the cached data without evaluating again.
+    up_to_date_with_no_data
+        The operator was evaluated successfully and its inputs did not change, but
+        its cached outputs were released to free memory. For example, a workflow
+        clears the outputs of the intermediate operators it does not need to keep.
+        Requesting an output evaluates the operator again.
+    failed
+        The last evaluation of the operator raised an error. The operator is not
+        evaluated again until it is invalidated: requesting an output raises an
+        error because no output is available. To try again, connect an input
+        again, call :func:`Operator.invalidate`, or use ``force_recompute=True``.
+    running
+        The operator, or one of the operators it depends on, is being evaluated.
+    """
+
+    not_up_to_date = 0
+    up_to_date = 1
+    up_to_date_with_no_data = 2
+    failed = 3
+    running = 4
+
+
 class _SubOperator:
     def __init__(self, op_name, op_to_connect):
         self.op_name = op_name
@@ -598,7 +631,7 @@ class Operator:
             )
         return out
 
-    def get_output(self, pin=0, output_type=None):  # noqa: C901
+    def get_output(self, pin=0, output_type=None, force_recompute=False):  # noqa: PLR0912, C901
         """Retrieve the output of the operator on the pin number.
 
         To activate the progress bar for server version higher or equal to 3.0,
@@ -610,12 +643,17 @@ class Operator:
             Number of the output pin. The default is ``0``.
         output_type : :class:`ansys.dpf.core.common.types`, type,  optional
             Requested type of the output. The default is ``None``.
+        force_recompute : bool, optional
+            Whether to compute the output again, even if the operator is up to date.
+            The default is ``False``. Requires DPF 2027 R2 or above when ``True``.
 
         Returns
         -------
         type
             Output of the operator.
         """
+        if force_recompute:
+            self.invalidate()
         output_type = _write_output_type_to_type(output_type)
         if self._server.meet_version("3.0") and self.progress_bar:
             self._server.session.add_operator(self, pin, "operator")
@@ -719,6 +757,69 @@ class Operator:
         return self._id
 
     @property
+    def status(self) -> OperatorStatus:
+        """Evaluation status of the operator.
+
+        The status also accounts for upstream operators: if this operator is up to
+        date but an operator connected to its inputs is not, the status of that
+        upstream operator is returned.
+
+        The possible values are:
+
+        - ``OperatorStatus.not_up_to_date``: the operator was never evaluated, an
+          input was connected again, or :func:`invalidate` was called. The next
+          request for an output evaluates it.
+        - ``OperatorStatus.up_to_date``: the operator was evaluated and its outputs
+          are cached. Requesting an output returns the cached data.
+        - ``OperatorStatus.up_to_date_with_no_data``: the operator was evaluated and
+          its inputs did not change, but its cached outputs were released to free
+          memory. Requesting an output evaluates it again.
+        - ``OperatorStatus.failed``: the last evaluation raised an error. The
+          operator is not evaluated again until it is invalidated. Call
+          :func:`invalidate`, connect an input again, or use
+          ``force_recompute=True``.
+        - ``OperatorStatus.running``: the operator, or an operator it depends on,
+          is being evaluated.
+
+        See :class:`OperatorStatus` for more details.
+
+        Returns
+        -------
+        OperatorStatus
+            Evaluation status of the operator.
+
+        Examples
+        --------
+        >>> from ansys.dpf import core as dpf
+        >>> op = dpf.operators.utility.forward(any1=1)
+        >>> op.status
+        <OperatorStatus.not_up_to_date: 0>
+        >>> op.run()
+        >>> op.status
+        <OperatorStatus.up_to_date: 1>
+        """
+        status = self._api.operator_get_status(self)
+        if status >= OperatorStatus.up_to_date_with_no_data.value and not self._server.meet_version(
+            "11.0"
+        ):
+            # Servers before 2026 R1 have no up_to_date_with_no_data value, so their
+            # failed and running values are shifted by one.
+            status += 1
+        return OperatorStatus(status)
+
+    @version_requires("2027.2.0pre0")
+    def invalidate(self):
+        """Mark the operator as not up to date.
+
+        The next evaluation computes the outputs of the operator again, even if its
+        inputs did not change. Operators that use its outputs also compute again.
+        Operators connected to its inputs keep their outputs.
+
+        Requires DPF 2027 R2 or above.
+        """
+        self._api.operator_invalidate(self)
+
+    @property
     def inputs(self) -> Inputs:
         """Inputs connected to the operator.
 
@@ -806,17 +907,27 @@ class Operator:
 
         return _description(self._internal_obj, self._server)
 
-    def run(self):
-        """Evaluate this operator."""
-        self.get_output()
+    def run(self, force_recompute=False):
+        """Evaluate this operator.
 
-    def eval(self, pin=None):
+        Parameters
+        ----------
+        force_recompute : bool, optional
+            Whether to compute the outputs again, even if the operator is up to date.
+            The default is ``False``. Requires DPF 2027 R2 or above when ``True``.
+        """
+        self.get_output(force_recompute=force_recompute)
+
+    def eval(self, pin=None, force_recompute=False):
         """Evaluate this operator.
 
         Parameters
         ----------
         pin : int
             Number of the output pin. The default is ``None``.
+        force_recompute : bool, optional
+            Whether to compute the output again, even if the operator is up to date.
+            The default is ``False``. Requires DPF 2027 R2 or above when ``True``.
 
         Returns
         -------
@@ -837,6 +948,8 @@ class Operator:
         >>> normfc = math.norm_fc(disp_op).eval()
 
         """
+        if force_recompute:
+            self.invalidate()
         if pin is None:
             if self.outputs != None and len(self.outputs._outputs) > 0:
                 pin = self.outputs._outputs[0]._pin
