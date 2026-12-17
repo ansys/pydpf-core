@@ -32,12 +32,12 @@ repos:
     -   id: requirements-txt-fixer
 
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0948b7db0bf782a0cf57e1f3ddf12a9a05ef6d40  # frozen: 0.13.12
+    rev: a4082238db3c89d91d857df2399780762c2cdf73  # frozen: 0.13.13
     hooks:
     -   id: uv-lock
 
 -   repo: https://github.com/ansys/pre-commit-hooks
-    rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+    rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
     hooks:
     -   id: add-license-headers
         args:
