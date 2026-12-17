@@ -38,6 +38,14 @@ workflows in PyDPF-Core.
         +++
         Coming soon
 
+    .. grid-item-card:: Control operator evaluation and invalidation
+        :link: ref_tutorials_operators_and_workflows_operator_evaluation_and_invalidation
+        :link-type: ref
+        :text-align: center
+
+        Learn when DPF operators compute their outputs, how they cache them, and how to
+        force a new computation when DPF cannot detect a change.
+
 .. raw:: html
 
    <style>.sphx-glr-thumbnails { display: none; }</style>

@@ -76,15 +76,19 @@ print("".rjust(40, '*'))
 
 # Build ignore pattern
 ignored_pattern = r"(ignore"
-for example in sorted(
-    glob(r"../sphinx_gallery_examples/**/*.py") +
-    glob(r"../sphinx_gallery_tutorials/**/*.py")
-):
-    minimum_version_str = get_example_required_minimum_dpf_version(example)
+gallery_files = [
+    (example, get_example_required_minimum_dpf_version)
+    for example in glob(r"../sphinx_gallery_examples/**/*.py")
+] + [
+    (tutorial, get_tutorial_version_requirements)
+    for tutorial in glob(r"../sphinx_gallery_tutorials/**/*.py")
+]
+for gallery_file, get_minimum_version in sorted(gallery_files):
+    minimum_version_str = get_minimum_version(gallery_file)
     if PkgVersion(server_version) < PkgVersion(minimum_version_str):
-        example_name = example.split(os.path.sep)[-1]
-        print(f"Example/tutorial {example_name} skipped as it requires DPF {minimum_version_str}.")
-        ignored_pattern += f"|{example_name}"
+        gallery_file_name = gallery_file.split(os.path.sep)[-1]
+        print(f"Example/tutorial {gallery_file_name} skipped as it requires DPF {minimum_version_str}.")
+        ignored_pattern += f"|{gallery_file_name}"
 ignored_pattern += "|11-server_types.py"
 ignored_pattern += "|06-distributed_stress_averaging.py"
 ignored_pattern += r")"
