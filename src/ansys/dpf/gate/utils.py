@@ -112,7 +112,7 @@ def to_char_ptr_ptr(to_replace):
     elif isinstance(to_replace, integral_types.MutableListChar):
         return ctypes.pointer(to_replace.val)
     else:
-        raise NotImplemented
+        raise NotImplementedError
 
 
 def to_char_ptr_ptr_ptr(to_replace):
@@ -121,7 +121,7 @@ def to_char_ptr_ptr_ptr(to_replace):
     if isinstance(to_replace, integral_types.MutableListString):
         return to_replace.cchar_p_p_p()
     else:
-        raise NotImplemented
+        raise NotImplementedError
 
 
 def to_void_ptr(to_replace):
