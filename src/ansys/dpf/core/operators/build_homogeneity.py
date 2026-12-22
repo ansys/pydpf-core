@@ -28,7 +28,7 @@ import black
 
 from ansys.dpf import core as dpf
 
-OUTPUT_FILE = Path(__file__).parent / "homogeneity.py"
+OUTPUT_FILE = Path(__file__).parent.parent / "homogeneity.py"
 
 # Names exposed by previous versions of the ``Homogeneity`` enum which the server does not
 # (or no longer) provide. They are kept for backward compatibility. If the value is also
