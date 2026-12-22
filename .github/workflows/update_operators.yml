@@ -133,6 +133,12 @@ jobs:
           dpf_generate_operators
         timeout-minutes: 5
 
+      - name: "Generate Homogeneity enum"
+        shell: bash
+        run: |
+          dpf_generate_homogeneity
+        timeout-minutes: 5
+
       - name: "Generate Operators Documentation"
         shell: bash
         run: |
@@ -153,6 +159,7 @@ jobs:
             src/ansys/dpf/gatebin/*
             src/ansys/grpc/*
             src/ansys/dpf/core/operators/*
+            src/ansys/dpf/core/homogeneity.py
             doc/source/_static/dpf_operators.html
           commit-message: update generated code
           title: "chore(server-sync): update generated code for DPF ${{ inputs.ANSYS_VERSION || vars.ANSYS_VERSION_DEFAULT }}${{ github.event.inputs.standalone_branch_suffix || '' }} on ${{ github.ref_name }}"
