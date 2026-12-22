@@ -100,6 +100,7 @@ class Homogeneity(Enum):
     squared_l2norm_pressure = 131
     electric_conductance = 132
     resistance = 1000
+    unknown = 10000
 
     # Backward-compatible names not provided by the DPF server.
     conductivity = 7
