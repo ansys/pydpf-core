@@ -66,6 +66,28 @@ For a comprehensive model example, see :ref:`ref_basic_example`.
 For a description of the ``Model`` object, see :py:mod:`Model <ansys.dpf.core.model>`.
 
 
+Create a model from a streams container
+---------------------------------------
+A ``StreamsContainer`` keeps the result files open and keeps cached data.
+You can create a model from an existing ``StreamsContainer``.
+The model then uses the open streams to read the metadata and the results.
+
+.. note::
+
+    The ``StreamsContainer`` class is only available with an InProcess server.
+
+.. code-block:: python
+
+    data_sources = dpf.DataSources(examples.find_simple_bar())
+    model = dpf.Model(data_sources.streams_container)
+
+To close the open files, release the streams of the model:
+
+.. code-block:: python
+
+    model.metadata.release_streams()
+
+
 Model metadata
 --------------
 To access all information about an analysis, you can use model metadata:
