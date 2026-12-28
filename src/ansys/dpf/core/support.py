@@ -81,9 +81,6 @@ class Support:
             support._server if isinstance(support, Support) else server
         )
 
-        if not self._server.meet_version("3.0"):  # pragma: no cover
-            return
-
         # step 2: get api
         self._support_api = self._server.get_api_for_type(
             capi=support_capi.SupportCAPI, grpcapi=support_grpcapi.SupportGRPCAPI
@@ -116,17 +113,12 @@ class Support:
                 # support is of type protobuf.message or DPFObject*
                 self._internal_obj = support
 
-    @version_requires("5.0")
     def field_support_by_property(self, property_name: str):
         """Return a Field supporting (describing) a given property.
 
         Returns
         -------
         Field
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         from ansys.dpf.core.field import Field
 
@@ -134,17 +126,12 @@ class Support:
         if out is not None:
             return Field(field=out, server=self._server)
 
-    @version_requires("5.0")
     def prop_field_support_by_property(self, property_name: str):
         """Return a PropertyField supporting (describing) a given property.
 
         Returns
         -------
         PropertyField
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         from ansys.dpf.core.property_field import PropertyField
 
@@ -152,17 +139,12 @@ class Support:
         if out is not None:
             return PropertyField(property_field=out, server=self._server)
 
-    @version_requires("5.0")
     def string_field_support_by_property(self, property_name: str):
         """Return a StringField supporting (describing) a given property.
 
         Returns
         -------
         StringField
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         from ansys.dpf.core.string_field import StringField
 
@@ -170,17 +152,12 @@ class Support:
         if out is not None:
             return StringField(string_field=out, server=self._server)
 
-    @version_requires("5.0")
     def available_field_supported_properties(self):
         """Return the list of property names supported by a Field.
 
         Returns
         -------
         list
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         coll_obj = collection_base.StringCollection(
             collection=self._support_api.support_get_property_names_as_string_coll_for_fields(self),
@@ -188,17 +165,12 @@ class Support:
         )
         return coll_obj.get_integral_entries()
 
-    @version_requires("5.0")
     def available_prop_field_supported_properties(self):
         """Return the list of property names supported by a PropertyField.
 
         Returns
         -------
         list
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         coll_obj = collection_base.StringCollection(
             collection=self._support_api.support_get_property_names_as_string_coll_for_property_fields(  # noqa: E501
@@ -208,17 +180,12 @@ class Support:
         )
         return coll_obj.get_integral_entries()
 
-    @version_requires("5.0")
     def available_string_field_supported_properties(self):
         """Return the list of property names supported by a StringField.
 
         Returns
         -------
         list
-
-        Notes
-        -----
-        Available with server's version starting at 5.0.
         """
         coll_obj = collection_base.StringCollection(
             collection=self._support_api.support_get_property_names_as_string_coll_for_string_fields(  # noqa: E501

@@ -35,7 +35,6 @@ from ansys.dpf.core import errors, server as server_module
 if TYPE_CHECKING:  # pragma: noqa
     from ansys.dpf.core import AnyServerType
 from ansys.dpf.core._version import CALENDAR_VERSIONING_FIRST_MAJOR
-from ansys.dpf.core.check_version import server_meet_version, version_requires
 from ansys.dpf.core.runtime_config import (
     RuntimeCoreConfig,
 )
@@ -313,12 +312,9 @@ def _deep_copy(dpf_entity, server=None):
     serializer = serializer_to_string(server=entity_server)
     serializer.connect(1, dpf_entity)
     deserializer = string_deserializer(server=server)
-    stream_type = 1 if server_meet_version("8.0", serializer._server) else 0
+    stream_type = 1
     serializer.connect(-1, stream_type)
-    if stream_type == 1:
-        out = serializer.get_output(0, types.bytes)
-    else:
-        out = serializer.outputs.serialized_string1  # Required for retro with 241
+    out = serializer.get_output(0, types.bytes)
     deserializer.inputs.stream_type.connect(stream_type)
     deserializer.inputs.serialized_string1.connect(out)
     type_map = types_enum_to_types()
@@ -485,7 +481,6 @@ class BaseService:
 
         return name + " successfully loaded"
 
-    @version_requires("6.0")
     def apply_context(self, context):
         """Define the settings that will be used to load DPF's plugins.
 
@@ -495,13 +490,7 @@ class BaseService:
         ----------
         context : ServerContext
             The context allows to choose which capabilities are available server side.
-
-        Notes
-        -----
-        Available with server's version starting at 6.0 (Ansys 2023R2).
         """
-        if not self._server().meet_version("6.0"):
-            raise errors.DpfVersionNotSupported("6.0")
         if self._server().has_client():
             self._api.data_processing_apply_context_on_client(
                 self._server().client,
@@ -522,23 +511,14 @@ class BaseService:
         ----------
         context : ServerContext
             The context allows to choose which capabilities are available server side.
-
-        Notes
-        -----
-        Available with server's version starting at 4.0 (Ansys 2022R2) for InProcess Server
-        and starting at 6.0 (Ansys 2023R2) for Grpc Servers.
         """
         if self._server().has_client():
-            if not self._server().meet_version("6.0"):
-                raise errors.DpfVersionNotSupported("6.0")
             self._api.data_processing_initialize_with_context_on_client(
                 self._server().client,
                 int(context.licensing_context_type),
                 context.xml_path,
             )
         else:
-            if not self._server().meet_version("4.0"):
-                raise errors.DpfVersionNotSupported("4.0")
             self._api.data_processing_initialize_with_context(
                 int(context.licensing_context_type), context.xml_path
             )
@@ -550,20 +530,13 @@ class BaseService:
         else:
             self._api.data_processing_initialization()
 
-    @version_requires("6.0")
     def release_dpf(self):
-        """Clear the available Operators and release licenses when necessary.
-
-        Notes
-        -----
-        Available with server's version starting at 6.0 (Ansys 2023R2).
-        """
+        """Clear the available Operators and release licenses when necessary."""
         if self._server().has_client():
             self._api.data_processing_release_on_client(self._server().client, 1)
         else:
             self._api.data_processing_release(1)
 
-    @version_requires("4.0")
     def get_runtime_core_config(self):
         """Determine runtime configuration.
 
@@ -685,13 +658,10 @@ class BaseService:
         )
         data.get_ownership()
         try:
-            if server_meet_version("8.1", self._server()):
-                size = integral_types.MutableUInt64(0)
-                out = self._api.data_processing_description_string_with_size(data, size)
-                if out is not None and not isinstance(out, str):
-                    return out.decode("utf-8")
-            else:
-                return self._api.data_processing_description_string(data=data)
+            size = integral_types.MutableUInt64(0)
+            out = self._api.data_processing_description_string_with_size(data, size)
+            if out is not None and not isinstance(out, str):
+                return out.decode("utf-8")
         except Exception as e:
             warnings.warn(str(e.args))
             return ""
@@ -945,7 +915,6 @@ class BaseService:
         if self._server().has_client():
             self._api.data_processing_prepare_shutdown(client=self._server().client)
 
-    # @version_requires("4.0")
     def _release_server(self):
         """
         Release the reference taken by this client on the server.
@@ -953,7 +922,6 @@ class BaseService:
         Notes
         -----
         Should be used only if the server was started by this client's instance.
-        To use only with server version > 4.0
         """
         if self._server().has_client():
             self._api.data_processing_release_server(client=self._server().client)

@@ -3,7 +3,6 @@ import ctypes
 import sys
 import numpy as np
 
-from ansys.dpf.core.check_version import server_meet_version
 from ansys.dpf.gate.generated import capi as _gate_capi
 from ansys.dpf.gate.generated import dpf_vector_capi
 from ansys.dpf.gate.integral_types import MutableListInt32, MutableInt32, MutableListDouble, \
@@ -44,9 +43,6 @@ class DPFVectorBase:
 
         try:
             self._internal_obj = self.dpf_vector_api.dpf_vector_new_for_object(owner)
-            if not server_meet_version("4.1",
-                                       owner._server) and owner._server.client is None:  # BUG in 22.2: DpfVector is not holding the data owner and not call to data owner should be done at delete
-                self._modified = False
         except (ctypes.ArgumentError, AttributeError):
             raise NotImplementedError
 
