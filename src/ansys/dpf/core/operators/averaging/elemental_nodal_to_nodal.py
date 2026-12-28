@@ -35,7 +35,7 @@ class elemental_nodal_to_nodal(Operator):
     mesh_scoping: Scoping, optional
         average only on these entities
     should_average: bool, optional
-        Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).
+        Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).
     extend_to_mid_nodes: bool, optional
         Compute mid nodes (when available) by averaging the neighbour primary nodes.
     extend_weights_to_mid_nodes: bool, optional
@@ -139,7 +139,7 @@ averaging process. The result is computed on a given node’s scoping.
                     name="should_average",
                     type_names=["bool"],
                     optional=True,
-                    document=r"""Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).""",
+                    document=r"""Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).""",
                 ),
                 4: PinSpecification(
                     name="extend_to_mid_nodes",
@@ -316,7 +316,7 @@ class InputsElementalNodalToNodal(_Inputs):
     def should_average(self) -> Input[bool]:
         r"""Allows to connect should_average input to the operator.
 
-        Each nodal value is divided by the number of elements linked to this node (default is true for discrete quantities).
+        Each nodal value is divided by the number of elements linked to its node (default is true for discrete quantities).
 
         Returns
         -------

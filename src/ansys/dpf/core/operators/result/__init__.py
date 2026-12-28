@@ -59,6 +59,7 @@ from .contact_sliding_distance import contact_sliding_distance
 from .contact_status import contact_status
 from .contact_surface_heat_flux import contact_surface_heat_flux
 from .contact_total_stress import contact_total_stress
+from .convection_area import convection_area
 from .convection_heat_flow_rate import convection_heat_flow_rate
 from .coordinate_system import coordinate_system
 from .coordinates import coordinates
@@ -113,6 +114,7 @@ from .electric_flux_density_Y import electric_flux_density_Y
 from .electric_flux_density_Z import electric_flux_density_Z
 from .electric_potential import electric_potential
 from .element_centroids import element_centroids
+from .element_length import element_length
 from .element_nodal_forces import element_nodal_forces
 from .element_nodal_heat import element_nodal_heat
 from .element_nodal_moments import element_nodal_moments

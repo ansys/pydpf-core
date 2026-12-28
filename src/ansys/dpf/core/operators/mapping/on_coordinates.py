@@ -68,10 +68,12 @@ class on_coordinates(Operator):
     - **Nodal fields**: Interpolates using nodal values and standard shape
       functions. Automatically detects whether quadratic (midside) nodes
       have data.
-    - **Elemental fields**: Uses element-averaged values with shape function
-      evaluation at the query coordinates.
-    - **Shell layers**: Interpolates through shell thickness layers
-      independently, preserving layer structure in output.
+    - **ElementalNodal fields**: Interpolates node values from the selected
+      element only.
+    - **Elemental fields**: Takes the constant value of the containing
+      element.
+    - **Shell layers**: Interpolates each shell layer separately, without
+      blending through the thickness.
 
     Output structure
     ----------------
@@ -86,10 +88,11 @@ class on_coordinates(Operator):
     Inputs
     ------
     fields_container: FieldsContainer
-        Fields container with field values to interpolate. Fields can have nodal or elemental location.
+        Fields container with Nodal, ElementalNodal or Elemental results to interpolate. Fields with any other location are rejected.
 
-        **Nodal fields**: Field values defined at mesh nodes. Interpolation uses shape functions with nodal values.
-        **Elemental fields**: Field values defined at element centers. Interpolation evaluates shape functions at query coordinates using element-averaged data.
+        **Nodal fields**: Interpolation uses shape functions with nodal values.
+        **ElementalNodal fields**: Interpolation uses only the node values from the selected element.
+        **Elemental fields**: Each point takes the constant value of its containing element.
 
         The fields container can have labels (e.g., time steps, frequencies) that will be matched with coordinate and mesh labels to determine which combinations to process.
     coordinates: Field or FieldsContainer or MeshedRegion or MeshesContainer
@@ -145,9 +148,9 @@ class on_coordinates(Operator):
 
         Each output field contains the interpolated field values with:
         - **Location**: Nodal (regardless of input field location)
-        - **Scoping**: IDs correspond to successfully interpolated coordinates. Coordinates where no containing element was found are omitted.
+        - **Scoping**: IDs correspond to successfully interpolated coordinates. A coordinate is omitted if no candidate element provides the required element or nodal data. With the hidden fixed-element pin 4 and a non-Nodal field, every coordinate yields one entity per field entity, with ID = entity index + 1 (IDs repeat across coordinates, so the output IDs are not unique: index-based access must be used, not ID-based lookups or ID-based rebinding of data). Field entities without data are skipped.
         - **Components**: Same as input fields (scalar, vector, tensor, etc.)
-        - **Shell layers**: Preserved from input fields when present
+        - **Shell layers**: Each point retains a separate value for each sampled layer.
 
         The output container structure reflects the combined labels from input fields and coordinates. For example, if fields have time labels and coordinates have spatial labels, outputs are generated for all time-space combinations.
 
@@ -284,10 +287,12 @@ Field location handling
 - **Nodal fields**: Interpolates using nodal values and standard shape
   functions. Automatically detects whether quadratic (midside) nodes
   have data.
-- **Elemental fields**: Uses element-averaged values with shape function
-  evaluation at the query coordinates.
-- **Shell layers**: Interpolates through shell thickness layers
-  independently, preserving layer structure in output.
+- **ElementalNodal fields**: Interpolates node values from the selected
+  element only.
+- **Elemental fields**: Takes the constant value of the containing
+  element.
+- **Shell layers**: Interpolates each shell layer separately, without
+  blending through the thickness.
 
 Output structure
 ----------------
@@ -305,10 +310,11 @@ coordinates.
                     name="fields_container",
                     type_names=["fields_container"],
                     optional=False,
-                    document=r"""Fields container with field values to interpolate. Fields can have nodal or elemental location.
+                    document=r"""Fields container with Nodal, ElementalNodal or Elemental results to interpolate. Fields with any other location are rejected.
 
-**Nodal fields**: Field values defined at mesh nodes. Interpolation uses shape functions with nodal values.
-**Elemental fields**: Field values defined at element centers. Interpolation evaluates shape functions at query coordinates using element-averaged data.
+**Nodal fields**: Interpolation uses shape functions with nodal values.
+**ElementalNodal fields**: Interpolation uses only the node values from the selected element.
+**Elemental fields**: Each point takes the constant value of its containing element.
 
 The fields container can have labels (e.g., time steps, frequencies) that will be matched with coordinate and mesh labels to determine which combinations to process.""",
                 ),
@@ -401,9 +407,9 @@ The operator automatically detects whether field data exists on quadratic nodes.
 
 Each output field contains the interpolated field values with:
 - **Location**: Nodal (regardless of input field location)
-- **Scoping**: IDs correspond to successfully interpolated coordinates. Coordinates where no containing element was found are omitted.
+- **Scoping**: IDs correspond to successfully interpolated coordinates. A coordinate is omitted if no candidate element provides the required element or nodal data. With the hidden fixed-element pin 4 and a non-Nodal field, every coordinate yields one entity per field entity, with ID = entity index + 1 (IDs repeat across coordinates, so the output IDs are not unique: index-based access must be used, not ID-based lookups or ID-based rebinding of data). Field entities without data are skipped.
 - **Components**: Same as input fields (scalar, vector, tensor, etc.)
-- **Shell layers**: Preserved from input fields when present
+- **Shell layers**: Each point retains a separate value for each sampled layer.
 
 The output container structure reflects the combined labels from input fields and coordinates. For example, if fields have time labels and coordinates have spatial labels, outputs are generated for all time-space combinations.""",
                 ),
@@ -520,10 +526,11 @@ class InputsOnCoordinates(_Inputs):
     def fields_container(self) -> Input[FieldsContainer]:
         r"""Allows to connect fields_container input to the operator.
 
-        Fields container with field values to interpolate. Fields can have nodal or elemental location.
+        Fields container with Nodal, ElementalNodal or Elemental results to interpolate. Fields with any other location are rejected.
 
-        **Nodal fields**: Field values defined at mesh nodes. Interpolation uses shape functions with nodal values.
-        **Elemental fields**: Field values defined at element centers. Interpolation evaluates shape functions at query coordinates using element-averaged data.
+        **Nodal fields**: Interpolation uses shape functions with nodal values.
+        **ElementalNodal fields**: Interpolation uses only the node values from the selected element.
+        **Elemental fields**: Each point takes the constant value of its containing element.
 
         The fields container can have labels (e.g., time steps, frequencies) that will be matched with coordinate and mesh labels to determine which combinations to process.
 
@@ -762,9 +769,9 @@ class OutputsOnCoordinates(_Outputs):
 
         Each output field contains the interpolated field values with:
         - **Location**: Nodal (regardless of input field location)
-        - **Scoping**: IDs correspond to successfully interpolated coordinates. Coordinates where no containing element was found are omitted.
+        - **Scoping**: IDs correspond to successfully interpolated coordinates. A coordinate is omitted if no candidate element provides the required element or nodal data. With the hidden fixed-element pin 4 and a non-Nodal field, every coordinate yields one entity per field entity, with ID = entity index + 1 (IDs repeat across coordinates, so the output IDs are not unique: index-based access must be used, not ID-based lookups or ID-based rebinding of data). Field entities without data are skipped.
         - **Components**: Same as input fields (scalar, vector, tensor, etc.)
-        - **Shell layers**: Preserved from input fields when present
+        - **Shell layers**: Each point retains a separate value for each sampled layer.
 
         The output container structure reflects the combined labels from input fields and coordinates. For example, if fields have time labels and coordinates have spatial labels, outputs are generated for all time-space combinations.
 

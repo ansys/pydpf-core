@@ -26,87 +26,11 @@ AvailableResult.
 Module contains the class representing the results that an operator can request.
 """
 
-from enum import Enum, unique
 from typing import List
 from warnings import warn
 
 from ansys.dpf.core.common import _make_as_function_name, _remove_spaces, natures
-
-
-@unique
-class Homogeneity(Enum):
-    """Enum class listing all possible homogeneity names of results."""
-
-    acceleration = 0
-    angle = 1
-    angular_velocity = 2
-    surface = 3
-    capacitance = 4
-    electric_charge = 5
-    electric_charge_density = 6
-    conductivity = 7
-    current = 8
-    current_density = 9
-    density = 10
-    displacement = 11
-    electric_conductivity = 12
-    electric_field = 13
-    electric_flux_density = 14
-    electric_resistivity = 15
-    energy = 16
-    film_coefficient = 17
-    force = 18
-    force_intensity = 19
-    frequency = 20
-    heat_flux = 21
-    heat_generation = 22
-    heat_rate = 23
-    inductance = 24
-    inverse_stress = 25
-    length = 26
-    magnetic_field_intensity = 27
-    magnetic_flux = 28
-    magnetic_flux_density = 29
-    mass = 30
-    moment = 31
-    moment_inertia = 32
-    permeability = 33
-    permittivity = 34
-    poisson = 35
-    power = 36
-    pressure = 37
-    relative_permeability = 38
-    relative_permittivity = 39
-    section_modulus = 40
-    specific_heat = 41
-    specific_weight = 42
-    shear_strain = 43
-    stiffness = 44
-    strain = 45
-    stress = 46
-    strength = 47
-    thermal_expansion = 48
-    temperature = 49
-    time = 50
-    velocity = 51
-    voltage = 52
-    volume = 53
-    moment_inertia_mass = 55
-    angular_acceleration = 63
-    temperature_difference = 78
-    stress_intensity_factor = 92
-    thermal_gradient = 95
-    resistance = 1000
-    dimensionless = 117
-    dynamic_viscosity = 118
-    dissipation_rate = 119
-    momentum = 120
-    volume_flow_rate = 121
-    mass_flow_rate = 122
-    specific_energy = 123
-    specific_entropy = 124
-    force_density = 125
-    magnetic_potential = 126
+from ansys.dpf.core.homogeneity import Homogeneity
 
 
 class AvailableResult:

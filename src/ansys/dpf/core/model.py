@@ -43,6 +43,7 @@ from ansys.dpf.core.data_sources import DataSources
 from ansys.dpf.core.errors import protect_source_op_not_found
 from ansys.dpf.core.results import CommonResults, Results
 from ansys.dpf.core.server_types import LOG
+from ansys.dpf.core.streams_container import StreamsContainer
 
 
 class Model:
@@ -50,13 +51,15 @@ class Model:
 
     Parameters
     ----------
-    data_sources : str, dpf.core.DataSources, os.PathLike
-        Accepts either a :class:`dpf.core.DataSources` instance or the path of the
+    data_sources : str, dpf.core.DataSources, dpf.core.StreamsContainer, os.PathLike
+        Accepts either a :class:`dpf.core.DataSources` instance, a
+        :class:`dpf.core.StreamsContainer` instance, or the path of the
         result file to open as an os.PathLike object or a str. The default is ``None``.
+        A :class:`dpf.core.StreamsContainer` only works with an InProcess server.
     server : server.DPFServer, optional
         Server with the channel connected to the remote or local instance. The
-        default is ``None``, in which case an attempt is made to use the global
-        server.
+        default is ``None``, in which case the server of the given
+        :class:`dpf.core.StreamsContainer` is used, or else the global server.
 
     Examples
     --------
@@ -65,12 +68,22 @@ class Model:
     >>> transient = examples.download_transient_result()
     >>> model = dpf.Model(transient)
 
+    Create a model from a streams container.
+
+    >>> data_sources = dpf.DataSources(transient)
+    >>> streams_provider = dpf.operators.metadata.streams_provider(data_sources=data_sources)
+    >>> streams_container = streams_provider.outputs.streams_container()
+    >>> model_from_streams = dpf.Model(streams_container)
+
     """
 
     def __init__(self, data_sources=None, server=None):
         """Initialize connection with DPF server."""
         if server is None:
-            server = dpf.core._global_server()
+            if isinstance(data_sources, StreamsContainer):
+                server = data_sources._server
+            else:
+                server = dpf.core._global_server()
 
         self._data_sources = data_sources
         self._server = server
@@ -281,7 +294,7 @@ class Metadata:
 
     Parameters
     ----------
-    data_sources : DataSources
+    data_sources : str, DataSources, StreamsContainer, os.PathLike
 
     server : server.DPFServer
         Server with the channel connected to the remote or local instance.
@@ -291,16 +304,16 @@ class Metadata:
     def __init__(self, data_sources, server):
         self._server = server
         self._server._register_metadata(self)
-        self._set_data_sources(data_sources)
         self._meshed_region = None
         self._meshes_container = None
         self._result_info = None
         self._mesh_info = None
         self._stream_provider = None
+        self._streams_container = None
         self._time_freq_support = None
         self._mesh_selection_manager = None
         self._mesh_provider_cached_instance = None
-        self._cache_streams_provider()
+        self._set_data_sources(data_sources)
 
     def _cache_result_info(self):
         """Store result information."""
@@ -316,6 +329,8 @@ class Metadata:
         """Create a stream provider and cache it."""
         from ansys.dpf.core import operators
 
+        if self._streams_container is not None:
+            return
         if hasattr(operators, "metadata") and hasattr(operators.metadata, "stream_provider"):
             self._stream_provider = operators.metadata.streams_provider(
                 data_sources=self._data_sources, server=self._server
@@ -330,7 +345,9 @@ class Metadata:
 
     def release_streams(self):
         """Release the streams if any."""
-        if self.streams_provider is not None:
+        if self._streams_container is not None:
+            self._streams_container.release_handles()
+        elif self.streams_provider is not None:
             sc = self.streams_provider.outputs.streams_container()
             sc.release_handles()
 
@@ -373,10 +390,8 @@ class Metadata:
             time_provider: dpf.core.operators.metadata.time_freq_provider = Operator(
                 name="TimeFreqSupportProvider", server=self._server
             )
-            if self._stream_provider:
-                time_provider.inputs.streams_container.connect(
-                    self._stream_provider.outputs.streams_container
-                )
+            if self._streams is not None:
+                time_provider.inputs.streams_container.connect(self._streams)
             else:
                 time_provider.inputs.data_sources.connect(self.data_sources)
             self._time_freq_support = time_provider.get_output(0, types.time_freq_support)
@@ -417,6 +432,8 @@ class Metadata:
         Returns
         -------
         streams_provider : :class:`ansys.dpf.core.operators.metadata.streams_provider`
+            Streams provider operator, or ``None`` when the model was created
+            from a :class:`ansys.dpf.core.StreamsContainer`.
 
         Examples
         --------
@@ -434,10 +451,20 @@ class Metadata:
         """
         return self._stream_provider
 
+    @property
+    def _streams(self):
+        """Streams container or streams provider operator to connect to operators."""
+        if self._streams_container is not None:
+            return self._streams_container
+        return self._stream_provider
+
     def _set_data_sources(self, var_inp):
         from pathlib import PurePath
 
-        if isinstance(var_inp, dpf.core.DataSources):
+        if isinstance(var_inp, StreamsContainer):
+            self._streams_container = var_inp
+            self._data_sources = var_inp.datasources
+        elif isinstance(var_inp, dpf.core.DataSources):
             self._data_sources = var_inp
         elif isinstance(var_inp, (str, PurePath)):
             self._data_sources = DataSources(var_inp, server=self._server)
@@ -448,7 +475,7 @@ class Metadata:
     def _load_result_info(self):
         """Return a result info object."""
         op = Operator("ResultInfoProvider", server=self._server)
-        op.inputs.streams_container.connect(self._stream_provider.outputs.streams_container)
+        op.inputs.streams_container.connect(self._streams)
         try:
             result_info = op.get_output(0, types.result_info)
         except Exception as e:
@@ -464,7 +491,7 @@ class Metadata:
     def _load_mesh_info(self):
         """Return a mesh info object."""
         op = Operator("mesh_info_provider", server=self._server)
-        op.inputs.connect(self._stream_provider.outputs)
+        op.inputs.streams_container.connect(self._streams)
         try:
             mesh_info = op.outputs.mesh_info()
         except Exception as e:
@@ -512,10 +539,8 @@ class Metadata:
         mesh_provider: dpf.core.operators.mesh.mesh_provider = Operator(
             name="MeshProvider", server=self._server
         )
-        if self._stream_provider:
-            mesh_provider.inputs.streams_container.connect(
-                self._stream_provider.outputs.streams_container
-            )
+        if self._streams is not None:
+            mesh_provider.inputs.streams_container.connect(self._streams)
         else:
             mesh_provider.inputs.data_sources.connect(self.data_sources)
         return mesh_provider
@@ -586,10 +611,8 @@ class Metadata:
         meshes_provider: dpf.core.operators.mesh.meshes_provider = Operator(
             name="meshes_provider", server=self._server
         )
-        if self._stream_provider:
-            meshes_provider.inputs.streams_container.connect(
-                self._stream_provider.outputs.streams_container
-            )
+        if self._streams is not None:
+            meshes_provider.inputs.streams_container.connect(self._streams)
         else:
             meshes_provider.inputs.data_sources.connect(self.data_sources)
         return meshes_provider

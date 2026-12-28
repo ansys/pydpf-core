@@ -59,8 +59,15 @@ class Output(Generic[T]):
             self._python_expected_types.append(map_types_to_python[cpp_type])
         self.aliases = self._spec.aliases
 
-    def get_data(self) -> T:  # noqa: C901
-        """Retrieve the output of the operator."""
+    def get_data(self, force_recompute: bool = False) -> T:  # noqa: C901
+        """Retrieve the output of the operator.
+
+        Parameters
+        ----------
+        force_recompute:
+            Whether to compute the output again, even if the operator is up to date.
+            Requires DPF 2027 R2 or above when ``True``.
+        """
         type_output = self._spec.type_names[0]
 
         if type_output == "abstract_meshed_region":
@@ -82,7 +89,7 @@ class Output(Generic[T]):
         elif type_output == "int32":
             type_output = types.int
 
-        output = self._operator.get_output(self._pin, type_output)
+        output = self._operator.get_output(self._pin, type_output, force_recompute)
 
         type_output_derive_class = self._spec.name_derived_class
         if isinstance(type_output_derive_class, list):
@@ -103,9 +110,9 @@ class Output(Generic[T]):
         ]
         return derived_types[0][0](output)
 
-    def __call__(self) -> T:
+    def __call__(self, force_recompute: bool = False) -> T:
         """Allow instances of the class to be callable for data retrieval purposes."""
-        return self.get_data()
+        return self.get_data(force_recompute)
 
     def __str__(self):
         """

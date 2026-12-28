@@ -115,6 +115,44 @@ def test_create_from_streams_container(server_in_process, simple_bar):
     dpf.core.streams_container.StreamsContainer(streams_container=sc, server=server_in_process)
 
 
+def test_model_uses_given_streams_container(server_in_process, simple_bar):
+    ds = dpf.core.DataSources(simple_bar, server=server_in_process)
+    sc = dpf.core.operators.metadata.streams_provider(
+        data_sources=ds, server=server_in_process
+    ).eval()
+    model = dpf.core.Model(sc, server=server_in_process)
+
+    assert model.metadata.streams_provider is None
+    assert model.metadata.data_sources.result_files == sc.datasources.result_files
+
+    mesh_provider = model.metadata.mesh_provider
+    displacement = model.results.displacement()
+    for op in (mesh_provider, displacement):
+        streams_pin = op.inputs.streams_container._pin
+        assert op.inputs._connected_inputs[streams_pin]() is sc
+
+
+def test_model_from_streams_container_uses_container_server(server_in_process, simple_bar):
+    ds = dpf.core.DataSources(simple_bar, server=server_in_process)
+    model = dpf.core.Model(ds.streams_container)
+
+    assert model._server is server_in_process
+
+
+def test_release_streams_model_from_streams_container(server_in_process, simple_bar):
+    simple_bar = Path(simple_bar)
+    copy_path = simple_bar.parent / (simple_bar.stem + "copy3" + simple_bar.suffix)
+    shutil.copyfile(simple_bar, copy_path)
+    ds = dpf.core.DataSources(str(copy_path), server=server_in_process)
+    sc = dpf.core.operators.metadata.streams_provider(
+        data_sources=ds, server=server_in_process
+    ).eval()
+    model = dpf.core.Model(sc)
+    _ = model.metadata.meshed_region
+    model.metadata.release_streams()
+    copy_path.unlink()
+
+
 def test_streams_container_datasources(server_in_process, simple_bar):
     ds = dpf.core.DataSources(simple_bar, server=server_in_process)
     streams = dpf.core.operators.metadata.streams_provider(
@@ -142,10 +180,12 @@ def test_retrieve_ip(server_in_process):
     addr = ds.result_files[0]
     import re
 
-    # can match 999.999.999.999:99999, 0.0.0.0:0
+    # can match 999.999.999.999:99999, 0.0.0.0:0, dns:///127.0.0.1:50052
     # but not 0.0.0:0, 9999.999.999.999:999, 0.0.0.0
-    ip_addr_regex = r"([0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}"
-    assert re.match(ip_addr_regex, addr) != None
+    ip_addr_regex = r"^(dns:///)?([0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{1,5}$"
+    # can match unix:///path/to/file.sock
+    unix_socket_regex = r"^unix:///.+\.sock$"
+    assert re.match(ip_addr_regex, addr) or re.match(unix_socket_regex, addr), addr
 
 
 from ansys.dpf.core.stream import Stream

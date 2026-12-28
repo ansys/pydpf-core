@@ -36,7 +36,7 @@ class grpc_start_server(Operator):
     should_start_server: bool, optional
         If true, the server is assumed to be local and is started. If false, only a client (able to send grpc calls) will be started
     data_sources: DataSources, optional
-        A data source with result key 'grpc' and file path 'port:ip' can be used instead of the input port and IP.
+        A data source with result key 'grpc' and file path 'ip:port' can be used instead of the input port and IP. For servers not listening on ip:port (e.g. unix sockets), the file path is the full gRPC address.
     dpf_context: str or int, optional
         This pin is associated with pin(2) = 2 (server started in a new process). User can enter the integer associated with a DPF context (1: Standalone Context - DpfCoreStandalone.xml, 3: Custom - DpfCustomDefined.xml) or a string with the path of the XML specifying the context.
     transport_mode: int, optional
@@ -45,6 +45,8 @@ class grpc_start_server(Operator):
         * 1: Insecure Legacy (Legacy logic to find non localhost interface)* 2: mTLS (ANSYS_GRPC_CERTIFICATES must point on certificates folder, containing server.crt, server.key and ca.crt)
     tls_certificates_dir: str, optional
         Path to certificates directory when mTLS mode is enabled.
+    address: str, optional
+        gRPC address: 'host:port', 'dns:///host:port' or 'unix:///path/to/file.sock'. It has precedence over pins 0, 1 and 4. Ignored in the insecure localhost and legacy transport modes.
 
     Outputs
     -------
@@ -75,6 +77,8 @@ class grpc_start_server(Operator):
     >>> op.inputs.transport_mode.connect(my_transport_mode)
     >>> my_tls_certificates_dir = str()
     >>> op.inputs.tls_certificates_dir.connect(my_tls_certificates_dir)
+    >>> my_address = str()
+    >>> op.inputs.address.connect(my_address)
 
     >>> # Instantiate operator and connect inputs in one line
     >>> op = dpf.operators.server.grpc_start_server(
@@ -86,6 +90,7 @@ class grpc_start_server(Operator):
     ...     dpf_context=my_dpf_context,
     ...     transport_mode=my_transport_mode,
     ...     tls_certificates_dir=my_tls_certificates_dir,
+    ...     address=my_address,
     ... )
 
     >>> # Get output data
@@ -102,6 +107,7 @@ class grpc_start_server(Operator):
         dpf_context=None,
         transport_mode=None,
         tls_certificates_dir=None,
+        address=None,
         config=None,
         server=None,
     ):
@@ -128,6 +134,8 @@ class grpc_start_server(Operator):
             self.inputs.transport_mode.connect(transport_mode)
         if tls_certificates_dir is not None:
             self.inputs.tls_certificates_dir.connect(tls_certificates_dir)
+        if address is not None:
+            self.inputs.address.connect(address)
 
     @staticmethod
     def _spec() -> Specification:
@@ -165,7 +173,7 @@ waiting for requests in a streams.
                     name="data_sources",
                     type_names=["data_sources"],
                     optional=True,
-                    document=r"""A data source with result key 'grpc' and file path 'port:ip' can be used instead of the input port and IP.""",
+                    document=r"""A data source with result key 'grpc' and file path 'ip:port' can be used instead of the input port and IP. For servers not listening on ip:port (e.g. unix sockets), the file path is the full gRPC address.""",
                 ),
                 5: PinSpecification(
                     name="dpf_context",
@@ -186,6 +194,12 @@ waiting for requests in a streams.
                     type_names=["string"],
                     optional=True,
                     document=r"""Path to certificates directory when mTLS mode is enabled.""",
+                ),
+                8: PinSpecification(
+                    name="address",
+                    type_names=["string"],
+                    optional=True,
+                    document=r"""gRPC address: 'host:port', 'dns:///host:port' or 'unix:///path/to/file.sock'. It has precedence over pins 0, 1 and 4. Ignored in the insecure localhost and legacy transport modes.""",
                 ),
             },
             map_output_pin_spec={
@@ -267,6 +281,8 @@ class InputsGrpcStartServer(_Inputs):
     >>> op.inputs.transport_mode.connect(my_transport_mode)
     >>> my_tls_certificates_dir = str()
     >>> op.inputs.tls_certificates_dir.connect(my_tls_certificates_dir)
+    >>> my_address = str()
+    >>> op.inputs.address.connect(my_address)
     """
 
     def __init__(self, op: Operator):
@@ -301,6 +317,10 @@ class InputsGrpcStartServer(_Inputs):
             grpc_start_server._spec().input_pin(7), 7, op, -1
         )
         self._inputs.append(self._tls_certificates_dir)
+        self._address: Input[str] = Input(
+            grpc_start_server._spec().input_pin(8), 8, op, -1
+        )
+        self._inputs.append(self._address)
 
     @property
     def ip(self) -> Input[str]:
@@ -390,7 +410,7 @@ class InputsGrpcStartServer(_Inputs):
     def data_sources(self) -> Input[DataSources]:
         r"""Allows to connect data_sources input to the operator.
 
-        A data source with result key 'grpc' and file path 'port:ip' can be used instead of the input port and IP.
+        A data source with result key 'grpc' and file path 'ip:port' can be used instead of the input port and IP. For servers not listening on ip:port (e.g. unix sockets), the file path is the full gRPC address.
 
         Returns
         -------
@@ -471,6 +491,27 @@ class InputsGrpcStartServer(_Inputs):
         >>> op.inputs.tls_certificates_dir(my_tls_certificates_dir)
         """
         return self._tls_certificates_dir
+
+    @property
+    def address(self) -> Input[str]:
+        r"""Allows to connect address input to the operator.
+
+        gRPC address: 'host:port', 'dns:///host:port' or 'unix:///path/to/file.sock'. It has precedence over pins 0, 1 and 4. Ignored in the insecure localhost and legacy transport modes.
+
+        Returns
+        -------
+        input:
+            An Input instance for this pin.
+
+        Examples
+        --------
+        >>> from ansys.dpf import core as dpf
+        >>> op = dpf.operators.server.grpc_start_server()
+        >>> op.inputs.address.connect(my_address)
+        >>> # or
+        >>> op.inputs.address(my_address)
+        """
+        return self._address
 
 
 class OutputsGrpcStartServer(_Outputs):
