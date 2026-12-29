@@ -101,27 +101,15 @@ class DataProcessingGRPCAPI(data_processing_abstract_api.DataProcessingAbstractA
 
     @staticmethod
     def data_processing_delete_shared_object(data):
-        if not data._server.meet_version("4.0"):
-            # using the scoping API (same backend call than base_pb2.DeleteRequest())
-            from ansys.grpc.dpf import scoping_pb2
-            from ansys.dpf.gate import scoping_grpcapi
-            request = scoping_pb2.Scoping()
-            if isinstance(data._internal_obj.id, int):
-                request.id = data._internal_obj.id
-            else:
-                request.id.CopyFrom(data._internal_obj.id)
-            scoping_grpcapi.ScopingGRPCAPI.init_scoping_environment(data)
-            scoping_grpcapi._get_stub(data._server).Delete(request)
+        from ansys.grpc.dpf import base_pb2
+        request = base_pb2.DeleteRequest()
+        if isinstance(data, list):
+            for obj in data:
+                request.dpf_type_id.append(obj._internal_obj.id)
+            _get_stub(data[0]._server).Delete(request)
         else:
-            from ansys.grpc.dpf import base_pb2
-            request = base_pb2.DeleteRequest()
-            if isinstance(data, list):
-                for obj in data:
-                    request.dpf_type_id.append(obj._internal_obj.id)
-                _get_stub(data[0]._server).Delete(request)
-            else:
-                request.dpf_type_id.append(data._internal_obj.id)
-                _get_stub(data._server).Delete(request)
+            request.dpf_type_id.append(data._internal_obj.id)
+            _get_stub(data._server).Delete(request)
 
     @staticmethod
     def data_processing_duplicate_object_reference(base):

@@ -35,7 +35,7 @@ from ansys.dpf.gate import dpf_vector
 if TYPE_CHECKING:  # pragma: no cover
     from ansys.dpf.core import Field, GenericDataContainer, Scoping, StringField
 
-from ansys.dpf.core import collection_base, errors, server as server_module, types
+from ansys.dpf.core import collection_base, server as server_module, types
 from ansys.dpf.core._cleanup import release_dpf_object
 from ansys.dpf.core.any import Any
 from ansys.dpf.core.dpf_operator import _write_output_type_to_type
@@ -52,10 +52,6 @@ class GenericDataContainer:
         Server with channel connected to the remote or local instance.
         The default is ``None``, in which case an attempt is made to use the
         global server.
-
-    Notes
-    -----
-    Class available with server's version starting at 7.0 (Ansys 2024 R1 pre0).
     """
 
     def __init__(self, generic_data_container=None, server=None):
@@ -65,9 +61,6 @@ class GenericDataContainer:
             if isinstance(generic_data_container, GenericDataContainer)
             else server
         )
-
-        if not self._server.meet_version("7.0"):
-            raise errors.DpfVersionNotSupported("7.0")
 
         # step 2: if object exists, take the instance, else create it
         self._api_instance = None
