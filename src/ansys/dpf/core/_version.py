@@ -25,7 +25,7 @@
 from packaging.version import parse as parse_version
 
 # Minimal DPF server version supported
-min_server_version = "5.0"
+min_server_version = "9.0"
 _VERSION_SCHEME_TRANSITION_YEAR = 2025
 
 

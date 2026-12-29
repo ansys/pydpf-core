@@ -34,6 +34,12 @@ class DataSourcesOrStreamsConnector:
         return None
 
     @property
+    def streams(self):
+        if self._metadata():
+            return self._metadata()._streams
+        return None
+
+    @property
     def time_freq_support(self):
         if self._metadata():
             return self._metadata().time_freq_support
@@ -58,10 +64,11 @@ class DataSourcesOrStreamsConnector:
 
     def __connect_op__(self, op, mesh_by_default=True):
         """Connect the data sources or the streams to the operator."""
-        if self.streams_provider is not None and hasattr(op.inputs, "streams"):
-            op.inputs.streams.connect(self.streams_provider.outputs)
-        elif self.streams_provider is not None and hasattr(op.inputs, "streams_container"):
-            op.inputs.streams_container.connect(self.streams_provider.outputs)
+        streams = self.streams
+        if streams is not None and hasattr(op.inputs, "streams"):
+            op.inputs.streams.connect(streams)
+        elif streams is not None and hasattr(op.inputs, "streams_container"):
+            op.inputs.streams_container.connect(streams)
         elif self.data_sources is not None and hasattr(op.inputs, "data_sources"):
             op.inputs.data_sources.connect(self.data_sources)
 
