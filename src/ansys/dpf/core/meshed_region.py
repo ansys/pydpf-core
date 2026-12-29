@@ -39,7 +39,7 @@ import numpy as np
 from ansys.dpf.core import field, property_field, scoping, server as server_module
 from ansys.dpf.core._cleanup import release_dpf_object
 from ansys.dpf.core.cache import class_handling_cache
-from ansys.dpf.core.check_version import meets_version, version_requires
+from ansys.dpf.core.check_version import meets_version
 from ansys.dpf.core.common import (
     locations,
     natures,
@@ -382,7 +382,6 @@ class MeshedRegion:
         """
         return self.field_of_properties(property_name)
 
-    @version_requires("3.0")
     def set_property_field(self, property_name, value):
         """
         Property field setter. It can be coordinates (field), element types (property field)...
@@ -399,7 +398,6 @@ class MeshedRegion:
             self._api.meshed_region_set_property_field(self, property_name, value)
 
     @update_grid
-    @version_requires("3.0")
     def set_coordinates_field(self, coordinates_field):
         """
         Coordinates field setter.
@@ -462,7 +460,6 @@ class MeshedRegion:
             out_scoping = out_scoping.deep_copy(server=server)
         return out_scoping
 
-    @version_requires("3.0")
     def set_named_selection_scoping(self, named_selection_name, scoping):
         """
         Named selection scoping setter.

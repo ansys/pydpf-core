@@ -664,7 +664,6 @@ class DataSources:
                         response.append(path)
             return response
 
-    @version_requires("7.0")
     def register_namespace(self, result_key: str, namespace: str):
         """Associate a ``result_key`` to a ``namespace`` for this `DataSources`` instance.
 
@@ -690,10 +689,6 @@ class DataSources:
             plugin when a result is requested by an operator.
         namespace:
             Namespace to associate the file extension to.
-
-        Notes
-        -----
-        Available with server version starting at 7.0.
 
         Examples
         --------

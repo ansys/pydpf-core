@@ -26,8 +26,6 @@ from ansys import dpf
 from ansys.dpf.core import Model, errors as dpf_errors, examples
 from ansys.dpf.core.check_version import meets_version
 from conftest import (
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_7_1,
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0,
     SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_10_0,
     SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_11_0,
     SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_2027_1_PRE0,
@@ -47,31 +45,28 @@ def test_get_resultinfo_no_model(velocity_acceleration, server_type):
     res = op.get_output(0, dpf.core.types.result_info)
     assert res.analysis_type == "static"
 
-    if not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_7_1:
-        assert res.n_results == 14
-    else:
-        available_results_names = []
-        for result in res.available_results:
-            available_results_names.append(result.name)
-        expected_results = [
-            "displacement",
-            "velocity",
-            "acceleration",
-            "reaction_force",
-            "stress",
-            "elemental_volume",
-            "stiffness_matrix_energy",
-            "artificial_hourglass_energy",
-            "thermal_dissipation_energy",
-            "kinetic_energy",
-            "co_energy",
-            "incremental_energy",
-            "elastic_strain",
-            "element_orientations",
-            "structural_temperature",
-        ]
-        for result in expected_results:
-            assert result in available_results_names
+    available_results_names = []
+    for result in res.available_results:
+        available_results_names.append(result.name)
+    expected_results = [
+        "displacement",
+        "velocity",
+        "acceleration",
+        "reaction_force",
+        "stress",
+        "elemental_volume",
+        "stiffness_matrix_energy",
+        "artificial_hourglass_energy",
+        "thermal_dissipation_energy",
+        "kinetic_energy",
+        "co_energy",
+        "incremental_energy",
+        "elastic_strain",
+        "element_orientations",
+        "structural_temperature",
+    ]
+    for result in expected_results:
+        assert result in available_results_names
 
     assert "m, kg, N, s, V, A" in res.unit_system
     assert res.physics_type == "mechanical"
@@ -80,31 +75,28 @@ def test_get_resultinfo_no_model(velocity_acceleration, server_type):
 def test_get_resultinfo(model):
     res = model.metadata.result_info
     assert res.analysis_type == "static"
-    if not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_7_1:
-        assert res.n_results == 14
-    else:
-        available_results_names = []
-        for result in res.available_results:
-            available_results_names.append(result.name)
-        expected_results = [
-            "displacement",
-            "velocity",
-            "acceleration",
-            "reaction_force",
-            "stress",
-            "elemental_volume",
-            "stiffness_matrix_energy",
-            "artificial_hourglass_energy",
-            "thermal_dissipation_energy",
-            "kinetic_energy",
-            "co_energy",
-            "incremental_energy",
-            "elastic_strain",
-            "element_orientations",
-            "structural_temperature",
-        ]
-        for result in expected_results:
-            assert result in available_results_names
+    available_results_names = []
+    for result in res.available_results:
+        available_results_names.append(result.name)
+    expected_results = [
+        "displacement",
+        "velocity",
+        "acceleration",
+        "reaction_force",
+        "stress",
+        "elemental_volume",
+        "stiffness_matrix_energy",
+        "artificial_hourglass_energy",
+        "thermal_dissipation_energy",
+        "kinetic_energy",
+        "co_energy",
+        "incremental_energy",
+        "elastic_strain",
+        "element_orientations",
+        "structural_temperature",
+    ]
+    for result in expected_results:
+        assert result in available_results_names
 
     assert "m, kg, N, s, V, A" in res.unit_system
     assert res.physics_type == "mechanical"
@@ -205,19 +197,13 @@ Units: J/kg*K^-1
 Location: Nodal
 Available qualifier labels:"""  # noqa: E501
     ref2 = "'phase': 2"
-    if SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0:
-        ref3 = "'zone': 11"
-    else:
-        ref3 = "'zone': 5"
+    ref3 = "'zone': 11"
     ar = model.metadata.result_info.available_results[0]
     got = str(ar)
     assert ref in got
     assert ref2 in got
     assert ref3 in got
-    if SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0:
-        assert len(ar.qualifier_combinations) == 18
-    else:
-        assert len(ar.qualifier_combinations) == 20
+    assert len(ar.qualifier_combinations) == 18
 
 
 def test_print_result_info_with_qualifiers(cfx_heating_coil, server_type):
@@ -354,9 +340,6 @@ def test_result_info_add_result(model):
             )
 
 
-@pytest.mark.skipif(
-    not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_scripting_name():
     model = Model(examples.download_all_kinds_of_complexity_modal())
     scripting_names = [res.name for res in model.metadata.result_info]

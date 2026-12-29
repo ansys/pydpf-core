@@ -23,16 +23,11 @@
 """UnitSystem."""
 
 from ansys.dpf import core as dpf
-from ansys.dpf.core import errors as dpf_errors, server as server_module
+from ansys.dpf.core import errors as dpf_errors
 
 
 class UnitSystem:
-    """Defines an internally coherent way of measuring units.
-
-    Notes
-    -----
-    Class available with server's version starting at 6.1 (Ansys 2023R2).
-    """
+    """Defines an internally coherent way of measuring units."""
 
     def __init__(self, name, ID=None, unit_names=None):
         """
@@ -64,9 +59,6 @@ class UnitSystem:
         >>> from ansys.dpf import core as dpf
         >>> my_unit_system = dpf.UnitSystem("my_mks", unit_names="m;kg;s;degF;C;rad")
         """
-        server = server_module.get_or_create_server(None)
-        if server and not server.meet_version("6.1"):  # pragma: no cover
-            raise dpf_errors.DpfVersionNotSupported("6.1")
         if not isinstance(name, str):
             raise dpf_errors.InvalidTypeError("str", "name")
 
@@ -118,10 +110,6 @@ class UnitSystem:
 class unit_systems:
     """Contains common Ansys predefined UnitSystems.
 
-    Notes
-    -----
-    Class available with server's version starting at 6.1 (Ansys 2023R2).
-
     Attributes
     ----------
     solver_mks : Metric (m, kg, N, s, J, Pa, degC, C, rad)
@@ -142,14 +130,11 @@ class unit_systems:
 
     """
 
-    try:
-        solver_mks = UnitSystem("solver_mks", ID=11)
-        solver_cgs = UnitSystem("solver_cgs", ID=5)
-        solver_nmm = UnitSystem("solver_nmm", ID=6)
-        solver_umks = UnitSystem("solver_umks", ID=10)
-        solver_knms = UnitSystem("solver_knms", ID=16)
-        solver_bft = UnitSystem("solver_bft", ID=7)
-        solver_bin = UnitSystem("solver_bin", ID=8)
-        undefined = UnitSystem("undefined", ID=-1)
-    except dpf_errors.DpfVersionNotSupported:  # pragma: no cover
-        pass
+    solver_mks = UnitSystem("solver_mks", ID=11)
+    solver_cgs = UnitSystem("solver_cgs", ID=5)
+    solver_nmm = UnitSystem("solver_nmm", ID=6)
+    solver_umks = UnitSystem("solver_umks", ID=10)
+    solver_knms = UnitSystem("solver_knms", ID=16)
+    solver_bft = UnitSystem("solver_bft", ID=7)
+    solver_bin = UnitSystem("solver_bin", ID=8)
+    undefined = UnitSystem("undefined", ID=-1)

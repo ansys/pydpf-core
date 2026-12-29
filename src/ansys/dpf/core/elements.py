@@ -30,7 +30,6 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from ansys.dpf.core import nodes
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import elemental_properties, locations
 from ansys.dpf.core.element_descriptor import ElementDescriptor
 from ansys.dpf.gate import integral_types
@@ -535,7 +534,6 @@ class Elements:
         return self._mesh.field_of_properties(elemental_properties.element_type)
 
     @element_types_field.setter
-    @version_requires("3.0")
     def element_types_field(self, property_field):
         """
         Element types field setter.
@@ -572,7 +570,6 @@ class Elements:
         return self._mesh.field_of_properties(elemental_properties.material)
 
     @materials_field.setter
-    @version_requires("3.0")
     def materials_field(self, material_field):
         """
         Materials field setter.
@@ -609,7 +606,6 @@ class Elements:
         return self._get_connectivities_field()
 
     @connectivities_field.setter
-    @version_requires("3.0")
     def connectivities_field(self, property_field):
         """
         Set connectivity field.

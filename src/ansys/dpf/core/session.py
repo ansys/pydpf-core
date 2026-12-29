@@ -28,9 +28,8 @@ import logging
 import threading
 import weakref
 
-from ansys.dpf.core import data_tree, errors, server as server_module, server_types
+from ansys.dpf.core import data_tree, server as server_module, server_types
 from ansys.dpf.core._cleanup import release_dpf_object
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import (
     _common_percentage_progress_bar,
     _progress_bar_is_available,
@@ -199,17 +198,11 @@ class Session:
     A class used to create a user session on the server, it allows to plan events
     call backs from the server: progress bar when workflows are running, logging...
     A session is started every time a ``'DpfServer'`` is created.
-
-    Notes
-    -----
-    Class available with server's version starting at 3.0.
     """
 
     def __init__(self, server=None):
         # step 1: get server
         server = server_module.get_or_create_server(server)
-        if not server.meet_version("3.0"):
-            raise errors.DpfVersionNotSupported("3.0")
         self._server_weak_ref = weakref.ref(server)
         # step 2: get api
         self._api = server.get_api_for_type(
@@ -233,7 +226,6 @@ class Session:
     def _server(self):
         return self._server_weak_ref()
 
-    @version_requires("3.0")
     def add_workflow(self, workflow, identifier):
         """Add a workflow to the session. It allows to follow the workflow's events while it's running.
 
@@ -250,7 +242,6 @@ class Session:
         if self._handler is not None:
             self._api.add_workflow(self, identifier, workflow)
 
-    @version_requires("3.0")
     def add_operator(self, operator, pin, identifier):
         """Create a workflow made of the input operator and all its ancestors to the session.
 
@@ -272,7 +263,6 @@ class Session:
         if self._handler is not None:
             self._handler.add_operator(operator, pin, identifier)
 
-    @version_requires("6.1")
     def handle_events_with_file_logger(self, file_path, verbosity_level=1):
         """Add an event handler of type ``file_logger`` server side.
 
@@ -289,7 +279,6 @@ class Session:
         properties.add({"file_name": file_path, "verbosity": verbosity_level})
         self._api.add_event_handler_type(self, "file_logger", properties)
 
-    @version_requires("6.1")
     def start_emitting_rpc_log(self):
         """Add a signal emitter to the session. This emitter will catch all incoming rpc calls.
 
@@ -301,7 +290,6 @@ class Session:
             self, "gRPC_calls_interceptor", "gRPC_calls_interceptor", None
         )
 
-    @version_requires("3.0")
     def listen_to_progress(self):
         """Start a progress bar and updates it every time an operator is finished."""
         if self._handler is not None:
@@ -313,7 +301,6 @@ class Session:
         elif isinstance(self._server, server_types.LegacyGrpcServer):
             self._handler = GrpcEventHandler(self)
 
-    @version_requires("3.0")
     def add_progress_system(self):
         """Ask the session to start recording progress events.
 
@@ -321,7 +308,6 @@ class Session:
         """
         self._init_handler()
 
-    @version_requires("3.0")
     def flush_workflows(self):
         """Remove the handle on the workflow by the ``session``."""
         self._api.flush_workflows(self)
