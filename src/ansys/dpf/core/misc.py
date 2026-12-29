@@ -126,8 +126,6 @@ def get_ansys_path(ansys_path=None):
         ver = 222
     if ver < 211:  # noqa: PLR2004
         raise errors.InvalidANSYSVersionError(f"Ansys v{ver} does not support DPF")
-    if ver == 211 and is_ubuntu():  # noqa: PLR2004
-        raise OSError("DPF on v211 does not support Ubuntu")
     return ansys_path
 
 

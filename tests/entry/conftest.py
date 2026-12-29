@@ -71,12 +71,8 @@ if running_docker:
         "/tmp/test_files"
     )
 
-SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_1 = meets_version(
-    get_server_version(core._global_server()), "8.1"
-)
-SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0 = meets_version(
-    get_server_version(core._global_server()), "8.0"
-)
+# test_apply_context requires the global server to start in the Entry context before any test.
+core._global_server()
 
 
 def raises_for_servers_version_under(version):

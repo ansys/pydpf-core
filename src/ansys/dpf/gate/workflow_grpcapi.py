@@ -34,7 +34,6 @@ class WorkflowGRPCAPI(workflow_abstract_api.WorkflowAbstractAPI):
         return _get_stub(client).Create(request)
 
     @staticmethod
-    #TO DO: add @version_requires("3.0")
     def work_flow_get_copy_on_other_client(wf, address, protocol):
         from ansys.grpc.dpf import workflow_pb2
         request = workflow_pb2.RemoteCopyRequest()
@@ -78,22 +77,19 @@ class WorkflowGRPCAPI(workflow_abstract_api.WorkflowAbstractAPI):
 
     @staticmethod
     def work_flow_connect_string_with_size(wf, pin_name, value, size):
-        if wf._server.meet_version("8.0"):
-            from ansys.grpc.dpf import workflow_pb2, base_pb2
-            request = workflow_pb2.ArrayUpdateConnectionRequest()
-            request.wf.CopyFrom(wf._internal_obj)
-            request.pin_name = pin_name
-            request.type = base_pb2.Type.Value("STRING")
-            metadata = [("size_bytes", f"{size.val.value}")]
-            _get_stub(wf._server).UpdateConnectionStreamed(
-                grpc_stream_helpers._data_chunk_yielder(
-                    request,
-                    value,
-                    set_array=_set_array_to_request
-                ),
-                metadata=metadata)
-        else:
-            WorkflowGRPCAPI.work_flow_connect_string(wf, pin_name, value)
+        from ansys.grpc.dpf import workflow_pb2, base_pb2
+        request = workflow_pb2.ArrayUpdateConnectionRequest()
+        request.wf.CopyFrom(wf._internal_obj)
+        request.pin_name = pin_name
+        request.type = base_pb2.Type.Value("STRING")
+        metadata = [("size_bytes", f"{size.val.value}")]
+        _get_stub(wf._server).UpdateConnectionStreamed(
+            grpc_stream_helpers._data_chunk_yielder(
+                request,
+                value,
+                set_array=_set_array_to_request
+            ),
+            metadata=metadata)
 
     @staticmethod
     def work_flow_connect_scoping(wf, pin_name, scoping):
@@ -359,20 +355,15 @@ class WorkflowGRPCAPI(workflow_abstract_api.WorkflowAbstractAPI):
 
     @staticmethod
     def work_flow_getoutput_string_with_size(wf, pin_name, size):
-        if wf._server.meet_version("8.0"):
-            from ansys.grpc.dpf import workflow_pb2
-            request = workflow_pb2.WorkflowEvaluationRequest()
-            request.wf.CopyFrom(wf._internal_obj)
-            request.pin_name = pin_name
-            service = _get_stub(wf._server).GetStreamed(request)
-            dtype = np.byte
-            out = grpc_stream_helpers._data_get_chunk_(dtype, service, True, get_array=lambda chunk: chunk.array.array)
-            size.val = out.size
-            return bytes(out)
-        else:
-            out = WorkflowGRPCAPI.work_flow_getoutput_string(wf, pin_name)
-            size.val = out.size
-            return out
+        from ansys.grpc.dpf import workflow_pb2
+        request = workflow_pb2.WorkflowEvaluationRequest()
+        request.wf.CopyFrom(wf._internal_obj)
+        request.pin_name = pin_name
+        service = _get_stub(wf._server).GetStreamed(request)
+        dtype = np.byte
+        out = grpc_stream_helpers._data_get_chunk_(dtype, service, True, get_array=lambda chunk: chunk.array.array)
+        size.val = out.size
+        return bytes(out)
 
     @staticmethod
     def work_flow_getoutput_int(wf, pin_name):
