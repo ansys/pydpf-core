@@ -65,6 +65,9 @@ class StreamsContainer:
     To close the open files and release cached data, call
     :meth:`release_handles`.
 
+    To read results from a :class:`StreamsContainer` with the high-level
+    API, give it to :class:`~ansys.dpf.core.model.Model`.
+
     Note
     ----
     Only available with an InProcess server configuration.
@@ -82,6 +85,13 @@ class StreamsContainer:
 
     >>> ds = dpf.DataSources(examples.find_simple_bar())
     >>> sc = dpf.StreamsContainer(data_sources=ds)
+
+    Open the streams of a result file and create a model from the container:
+
+    >>> data_sources = dpf.DataSources(examples.find_simple_bar())
+    >>> streams_provider = dpf.operators.metadata.streams_provider(data_sources=data_sources)
+    >>> streams_container = streams_provider.outputs.streams_container()
+    >>> model_from_streams = dpf.Model(streams_container)
 
     Create an empty container and register a custom stream:
 

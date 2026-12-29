@@ -106,13 +106,8 @@ class CollectionBase(Generic[TYPE]):
         self._api.init_collection_environment(self)  # creates stub when gRPC
 
     @property
-    @version_requires("8.0")
     def name(self):
         """Name of the Collection.
-
-        Notes
-        -----
-        Available starting with DPF 2024 R2 pre0.
 
         Returns
         -------
@@ -122,14 +117,8 @@ class CollectionBase(Generic[TYPE]):
         return out if out != "" else None
 
     @name.setter
-    @version_requires("8.0")
     def name(self, name: str):
-        """Set the name of the Collection.
-
-        Notes
-        -----
-        Available starting with DPF 2024 R2 pre0.
-        """
+        """Set the name of the Collection."""
         self._api.collection_set_name(self, name=name)
 
     @abc.abstractmethod
@@ -511,26 +500,12 @@ class CollectionBase(Generic[TYPE]):
         """Set the time frequency support of the collection."""
         self._api.collection_set_support(self, "time", time_freq_support)
 
-    @version_requires("5.0")
     def set_support(self, label: str, support: Support) -> None:
-        """Set the support of the collection for a given label.
-
-        Notes
-        -----
-        Available starting with DPF 2023 R1.
-
-        """
+        """Set the support of the collection for a given label."""
         self._api.collection_set_support(self, label, support)
 
-    @version_requires("5.0")
     def get_support(self, label: str) -> Support:
-        """Get the support of the collection for a given label.
-
-        Notes
-        -----
-        Available starting with DPF 2023 R1.
-
-        """
+        """Get the support of the collection for a given label."""
         from ansys.dpf.core.support import Support
 
         support = self._api.collection_get_support(self, label)

@@ -120,6 +120,7 @@ autoapi_ignore_list = [
     "*/misc.py",
     "*/check_version.py",
     "*/operators/build.py",
+    "*/operators/build_homogeneity.py",
     "*/operators/specification.py",
     "*/examples/python_plugins/*",
     "*/examples/examples.py",

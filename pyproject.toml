@@ -5,7 +5,7 @@ requires = ["hatchling"]
 [project]
 # Check https://setuptools.pypa.io/en/stable/userguide/quickstart.html for all available sections
 name = "ansys-dpf-core"
-version = "0.16.4.dev0"
+version = "0.17.0.dev0"
 description = "Data Processing Framework - Python Core "
 readme = "README.md"
 requires-python = ">=3.10, <4"
@@ -162,6 +162,7 @@ Tracker = "https://github.com/ansys/pydpf-core/issues"
 dpf_generate_operators_doc = "ansys.dpf.core.documentation.generate_operators_doc:run_with_args"
 dpf_generate_operators_doc_legacy = "ansys.dpf.core.documentation.build_operators_html_doc:run_with_args"
 dpf_generate_operators = "ansys.dpf.core.operators.build:run_with_args"
+dpf_generate_homogeneity = "ansys.dpf.core.operators.build_homogeneity:run_with_args"
 
 [project.entry-points.pyinstaller40]
 hook-dirs = "ansys.dpf._pyinstaller:_get_hook_dirs"

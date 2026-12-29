@@ -28,7 +28,6 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import locations, nodal_properties
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -273,7 +272,6 @@ class Nodes:
         return cf
 
     @coordinates_field.setter
-    @version_requires("3.0")
     def coordinates_field(self, field: Field):
         """
         Coordinates field setter.

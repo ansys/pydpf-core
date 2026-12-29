@@ -434,6 +434,7 @@ def clean_operators_dir():
     files_to_keep = {
         "operator.mustache": "",
         "build.py": "",
+        "build_homogeneity.py": "",
         "specification.py": "",
         "translator.py": "",
         # Deprecated operator scripting names

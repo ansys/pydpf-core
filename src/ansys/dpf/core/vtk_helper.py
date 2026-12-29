@@ -62,7 +62,6 @@ from vtk import (
 
 import ansys.dpf.core as dpf
 from ansys.dpf.core import errors
-from ansys.dpf.core.check_version import server_meet_version_and_raise
 from ansys.dpf.core.elements import element_types
 
 VTK9 = vtkVersion().GetVTKMajorVersion() >= 9  # noqa: PLR2004
@@ -804,9 +803,6 @@ def dpf_property_field_to_vtk(
 ) -> pv.UnstructuredGrid:
     """Return a pyvista UnstructuredGrid given a DPF PropertyField.
 
-    ..note:
-        Available starting with DPF 2024.2.pre1.
-
     Parameters
     ----------
     property_field:
@@ -834,11 +830,6 @@ def dpf_property_field_to_vtk(
     >>> prop_field = model.metadata.meshed_region.property_field("eltype")
     >>> grid = dpf_property_field_to_vtk(prop_field, model.metadata.meshed_region)
     """
-    server_meet_version_and_raise(
-        required_version="8.1",
-        server=meshed_region._server,
-        msg="Use of dpf_property_field_to_vtk requires DPF 2024.2.pre1 or above.",
-    )
     # Check Field location
     supported_locations = [
         dpf.locations.nodal,
