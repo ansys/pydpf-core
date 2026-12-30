@@ -1,0 +1,116 @@
+
+
+
+
+
+
+:class:`OperatorStatus`
+=======================
+
+
+.. py:class:: ansys.dpf.core.dpf_operator.OperatorStatus(*args, **kwds)
+
+   Bases: :py:obj:`enum.Enum`
+
+
+   Evaluation status of an operator.
+
+   .. attribute:: not_up_to_date
+
+      The operator was never evaluated, one of its inputs was connected again,
+      or :func:`Operator.invalidate` was called. The next request for an output
+      evaluates the operator.
+
+   .. attribute:: up_to_date
+
+      The operator was evaluated successfully and its outputs are cached.
+      Requesting an output returns the cached data without evaluating again.
+
+   .. attribute:: up_to_date_with_no_data
+
+      The operator was evaluated successfully and its inputs did not change, but
+      its cached outputs were released to free memory. For example, a workflow
+      clears the outputs of the intermediate operators it does not need to keep.
+      Requesting an output evaluates the operator again.
+
+   .. attribute:: failed
+
+      The last evaluation of the operator raised an error. The operator is not
+      evaluated again until it is invalidated: requesting an output raises an
+      error because no output is available. To try again, connect an input
+      again, call :func:`Operator.invalidate`, or use ``force_recompute=True``.
+
+   .. attribute:: running
+
+      The operator, or one of the operators it depends on, is being evaluated.
+
+
+
+.. py:currentmodule:: OperatorStatus
+
+Overview
+--------
+
+.. tab-set::
+
+
+
+
+
+   .. tab-item:: Attributes
+
+      .. list-table::
+          :header-rows: 0
+          :widths: auto
+
+          * - :py:attr:`~not_up_to_date`
+            - 
+          * - :py:attr:`~up_to_date`
+            - 
+          * - :py:attr:`~up_to_date_with_no_data`
+            - 
+          * - :py:attr:`~failed`
+            - 
+          * - :py:attr:`~running`
+            - 
+
+
+
+
+
+
+Import detail
+-------------
+
+.. code-block:: python
+
+    from ansys.dpf.core.dpf_operator import OperatorStatus
+
+
+Attribute detail
+----------------
+
+.. py:attribute:: not_up_to_date
+   :value: 0
+
+
+.. py:attribute:: up_to_date
+   :value: 1
+
+
+.. py:attribute:: up_to_date_with_no_data
+   :value: 2
+
+
+.. py:attribute:: failed
+   :value: 3
+
+
+.. py:attribute:: running
+   :value: 4
+
+
+
+
+
+
