@@ -173,7 +173,7 @@ def test_load_library_default_name(remote_config_server_type, testfiles_dir):
         ),
         ("missing", "value = 42\n", "entry_point", "AttributeError", ""),
         ("noncallable", "load_operators = 42\n", "entry_point", "TypeError", ""),
-        (
+        pytest.param(
             "registration",
             "from ansys.dpf.core.custom_operator import record_operator\n"
             "class InvalidOperator:\n"
@@ -184,6 +184,12 @@ def test_load_library_default_name(remote_config_server_type, testfiles_dir):
             "operator_registration",
             "ValueError",
             "RuntimeError",
+            # The plugin runs in the server's bundled dpf-site.zip, whose ansys-dpf-core
+            # predates the record_operator phase tagging. Remove once a server bundles it.
+            marks=pytest.mark.xfail(
+                reason="Server-bundled ansys-dpf-core does not tag operator registration failures yet.",
+                strict=False,
+            ),
         ),
     ],
     ids=["import", "entry", "missing-entry", "noncallable-entry", "registration"],
