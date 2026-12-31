@@ -253,6 +253,46 @@ def test_python_plugin_registration_failure_keeps_original_exception(monkeypatch
     assert getattr(original_error, "_dpf_plugin_load_phase") == "operator_registration"
 
 
+def test_python_plugin_registration_failure_tags_class_and_wrapper_path(monkeypatch):
+    from ansys.dpf.core import custom_operator
+
+    original_error = RuntimeError("Wrapper registration failed")
+    calls = []
+
+    class Operator:
+        name = "my_operator"
+        _internal_specification = None
+
+        def _call_back(self):
+            return None
+
+    class ExternalOperatorAPI:
+        @staticmethod
+        def external_operator_record_with_abstract_core_and_wrapper(*args):
+            calls.append("record_with_wrapper")
+            raise original_error
+
+    monkeypatch.setattr(dpf, "SERVER", None)
+    monkeypatch.setattr(
+        custom_operator.settings,
+        "set_server_configuration",
+        lambda config: calls.append("set_server_configuration"),
+    )
+    monkeypatch.setattr(
+        custom_operator.server,
+        "start_local_server",
+        lambda **kwargs: calls.append("start_local_server"),
+    )
+    monkeypatch.setattr(custom_operator, "external_operator_api", ExternalOperatorAPI)
+
+    with pytest.raises(RuntimeError) as exception_info:
+        custom_operator.record_operator(Operator, (1,), (2,))
+
+    assert exception_info.value is original_error
+    assert calls == ["set_server_configuration", "start_local_server", "record_with_wrapper"]
+    assert getattr(original_error, "_dpf_plugin_load_phase") == "operator_registration"
+
+
 @pytest.mark.parametrize("structured", [False, True])
 def test_legacy_grpc_plugin_load_error_contract(monkeypatch, structured):
     from grpc import RpcError
