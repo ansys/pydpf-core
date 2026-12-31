@@ -20,16 +20,10 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-import pytest
-
 from ansys.dpf import core as dpf
 from ansys.dpf.core.property_fields_container import PropertyFieldsContainer
-import conftest
 
 
-@pytest.mark.skipif(
-    not conftest.SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_1, reason="Available for servers >=8.1"
-)
 def test_property_fields_container(allkindofcomplexity, server_type):
     """Test PropertyFieldsContainer class."""
     model = dpf.Model(allkindofcomplexity, server=server_type)
@@ -99,9 +93,6 @@ def test_property_fields_container(allkindofcomplexity, server_type):
     assert 43 in test_ids
 
 
-@pytest.mark.skipif(
-    not conftest.SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_1, reason="Available for servers >=8.1"
-)
 def test_property_fields_container_from_scratch(server_type):
     """Test creating PropertyFieldsContainer from scratch without a model."""
     # Create a PropertyFieldsContainer

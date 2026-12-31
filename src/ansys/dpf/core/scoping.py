@@ -32,7 +32,6 @@ import numpy as np
 from ansys.dpf.core import server as server_module, server_types
 from ansys.dpf.core._cleanup import release_dpf_object
 from ansys.dpf.core.cache import _setter
-from ansys.dpf.core.check_version import version_requires
 from ansys.dpf.core.common import locations
 from ansys.dpf.gate import (
     data_processing_capi,
@@ -178,7 +177,6 @@ class Scoping:
         """
         self._api.scoping_set_location(self, loc)
 
-    @version_requires("2.1")
     def _set_ids(self, ids: IdVectorType):
         """Set the ids.
 
@@ -398,7 +396,7 @@ class Scoping:
 
     def __iter__(self):
         """Return an iterator over the scoping ids."""
-        return self.ids.__iter__()
+        return iter(self.get_ids())
 
     def __getitem__(self, key):
         """Retrieve the ID at a requested index."""
@@ -584,7 +582,6 @@ class _LocalScoping(Scoping):
         self._location = loc
 
     @_setter
-    @version_requires("2.1")
     def _set_ids(self, ids):
         """Set scoping ids.
 

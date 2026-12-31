@@ -25,7 +25,7 @@
 import enum
 import weakref
 
-from ansys.dpf.core import collection_base, common, errors, server as server_module
+from ansys.dpf.core import collection_base, common, server as server_module
 from ansys.dpf.core._cleanup import release_dpf_object
 from ansys.dpf.core.common import types
 from ansys.dpf.gate import (
@@ -77,10 +77,6 @@ class DataTree:
     ...     to_fill.num_entities = 3
     ...     to_fill.list_of_raws = [1,2,3,4]
     >>> json = data_tree.write_to_json()
-
-    Notes
-    -----
-    Class available with server's version starting at 4.0 (Ansys 2022R2).
     """
 
     def __init__(self, data=None, data_tree=None, server=None):
@@ -102,9 +98,6 @@ class DataTree:
         self._server_instance = server_module.get_or_create_server(
             data_tree._server_instance if isinstance(data_tree, DataTree) else server
         )
-
-        if data_tree is None and not self._server.meet_version("4.0"):
-            raise errors.DpfVersionNotSupported("4.0")
 
         # step 2: get api
         self._api_instance = None  # see property self._api

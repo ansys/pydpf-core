@@ -168,6 +168,12 @@ class _FieldBase:
             return (self.elementary_data_count, self.component_count)
         return self.elementary_data_count
 
+    def _split_components(self, data):
+        n_comp = self.component_count
+        if n_comp == 1 or data.size == 0:
+            return data
+        return data.reshape(-1, n_comp)
+
     @property
     @abstractmethod
     def location(self):
@@ -825,8 +831,7 @@ class _LocalFieldBase(_FieldBase):
         elif isinstance(data, (np.ndarray, np.generic)):
             if data.shape != self.shape and 0 != self.size:
                 raise ValueError(
-                    f"An array of shape {self.shape} is expected and "
-                    f"shape {data.shape} was input"
+                    f"An array of shape {self.shape} is expected and shape {data.shape} was input"
                 )
         if isinstance(data, (np.ndarray, np.generic)):
             self._data_copy = data.flatten().tolist()

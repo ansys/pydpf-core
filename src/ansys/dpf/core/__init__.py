@@ -33,7 +33,7 @@ if any([c in installed for c in check_for]):
                       f"The current version of ansys-dpf-core requires uninstalling these previous "
                       f"dependencies to run correctly.")
 
-from ansys.dpf.core.dpf_operator import Operator, Config
+from ansys.dpf.core.dpf_operator import Operator, OperatorStatus, Config
 from ansys.dpf.core.misc import find_ansys
 from ansys.dpf.core.model import Model
 from ansys.dpf.core.field import Field, FieldDefinition

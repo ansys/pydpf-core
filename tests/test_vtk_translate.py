@@ -23,7 +23,7 @@
 import pytest
 
 import ansys.dpf.core as dpf
-from ansys.dpf.core import errors, misc
+from ansys.dpf.core import misc
 from ansys.dpf.core.vtk_helper import (
     append_field_to_grid,
     append_fieldscontainer_to_grid,
@@ -166,7 +166,6 @@ def test_dpf_fieldscontainer_to_vtk(fluent_axial_comp, server_type):
     pv.plot(ug)
 
 
-@pytest.mark.xfail(raises=errors.DpfVersionNotSupported)
 @pytest.mark.skipif(not HAS_PYVISTA, reason="Please install pyvista")
 def test_dpf_property_field_to_vtk(simple_rst, server_type):
     model = dpf.Model(simple_rst, server=server_type)
@@ -181,7 +180,6 @@ def test_dpf_property_field_to_vtk(simple_rst, server_type):
     pv.plot(ug)
 
 
-@pytest.mark.xfail(raises=errors.DpfVersionNotSupported)
 @pytest.mark.skipif(not HAS_PYVISTA, reason="Please install pyvista")
 def test_append_field_to_grid(simple_rst, server_type):
     model = dpf.Model(simple_rst, server=server_type)
@@ -199,7 +197,6 @@ def test_append_field_to_grid(simple_rst, server_type):
     assert "volume" in ug.cell_data.keys()
 
 
-@pytest.mark.xfail(raises=errors.DpfVersionNotSupported)
 @pytest.mark.skipif(not HAS_PYVISTA, reason="Please install pyvista")
 def test_append_fields_container_to_grid(simple_rst, server_type):
     model = dpf.Model(simple_rst, server=server_type)

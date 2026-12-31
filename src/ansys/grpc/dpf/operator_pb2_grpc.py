@@ -6,7 +6,7 @@ import warnings
 import ansys.grpc.dpf.base_pb2 as base__pb2
 import ansys.grpc.dpf.operator_pb2 as operator__pb2
 
-GRPC_GENERATED_VERSION = '1.80.0'
+GRPC_GENERATED_VERSION = '1.80.1'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -64,6 +64,11 @@ class OperatorServiceStub(object):
                 '/ansys.api.dpf.dpf_operator.v0.OperatorService/GetStatus',
                 request_serializer=operator__pb2.GetStatusRequest.SerializeToString,
                 response_deserializer=operator__pb2.GetStatusResponse.FromString,
+                _registered_method=True)
+        self.Invalidate = channel.unary_unary(
+                '/ansys.api.dpf.dpf_operator.v0.OperatorService/Invalidate',
+                request_serializer=operator__pb2.InvalidateRequest.SerializeToString,
+                response_deserializer=base__pb2.Empty.FromString,
                 _registered_method=True)
         self.Delete = channel.unary_unary(
                 '/ansys.api.dpf.dpf_operator.v0.OperatorService/Delete',
@@ -126,6 +131,12 @@ class OperatorServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def Invalidate(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Delete(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -183,6 +194,11 @@ def add_OperatorServiceServicer_to_server(servicer, server):
                     servicer.GetStatus,
                     request_deserializer=operator__pb2.GetStatusRequest.FromString,
                     response_serializer=operator__pb2.GetStatusResponse.SerializeToString,
+            ),
+            'Invalidate': grpc.unary_unary_rpc_method_handler(
+                    servicer.Invalidate,
+                    request_deserializer=operator__pb2.InvalidateRequest.FromString,
+                    response_serializer=base__pb2.Empty.SerializeToString,
             ),
             'Delete': grpc.unary_unary_rpc_method_handler(
                     servicer.Delete,
@@ -367,6 +383,33 @@ class OperatorService(object):
             '/ansys.api.dpf.dpf_operator.v0.OperatorService/GetStatus',
             operator__pb2.GetStatusRequest.SerializeToString,
             operator__pb2.GetStatusResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Invalidate(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/ansys.api.dpf.dpf_operator.v0.OperatorService/Invalidate',
+            operator__pb2.InvalidateRequest.SerializeToString,
+            base__pb2.Empty.FromString,
             options,
             channel_credentials,
             insecure,

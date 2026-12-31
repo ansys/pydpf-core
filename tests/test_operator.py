@@ -43,9 +43,6 @@ from ansys.dpf.core.workflow_topology import WorkflowTopology
 from ansys.dpf.gate.generated import capi
 from ansys.dpf.core._cleanup import release_dpf_object
 import conftest
-from conftest import (
-    SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0,
-)
 
 # Check for ANSYS installation env var
 HAS_AWP_ROOT212 = os.environ.get("AWP_ROOT212", False) is not False
@@ -647,7 +644,9 @@ def test_inputs_outputs_meshes_container(allkindofcomplexity):
     else:
         assert len(mc) == 4
 
-    assert mc.labels == ["body", "elshape"]
+    # The "body" label is only added by some server versions
+    assert "elshape" in mc.labels
+    assert set(mc.labels) <= {"body", "elshape"}
     if server_meet_version("2027.1.0pre0", model._server):
         mesh = mc.get_mesh({"elshape": 2})
     else:
@@ -672,14 +671,14 @@ def test_inputs_outputs_meshes_container(allkindofcomplexity):
     ):
         stress.inputs.connect(opsc.outputs)
     fc = stress.outputs.fields_container()
-    assert fc.labels == ["body", "elshape", "time"]
+    assert {"elshape", "time"} <= set(fc.labels) <= {"body", "elshape", "time"}
     if server_meet_version("2027.1.0pre0", model._server):
         assert len(fc) == 5
     else:
         assert len(fc) == 4
     stress.inputs.connect(mc)
     fc = stress.outputs.fields_container()
-    assert fc.labels == ["body", "elshape", "time"]
+    assert {"elshape", "time"} <= set(fc.labels) <= {"body", "elshape", "time"}
     if server_meet_version("2027.1.0pre0", model._server):
         assert len(fc) == 5
     else:
@@ -691,7 +690,7 @@ def test_inputs_outputs_meshes_container(allkindofcomplexity):
         stress.inputs.connect(op.outputs.meshes)
 
     fc = stress.outputs.fields_container()
-    assert fc.labels == ["body", "elshape", "time"]
+    assert {"elshape", "time"} <= set(fc.labels) <= {"body", "elshape", "time"}
     if server_meet_version("2027.1.0pre0", model._server):
         assert len(fc) == 5
     else:
@@ -967,7 +966,6 @@ def test_connect_get_output_data_tree_operator(server_type):
     assert d_out.get_as("name") == "Paul"
 
 
-@conftest.raises_for_servers_version_under("7.0")
 def test_connect_get_output_generic_data_container_operator(server_clayer):
     gdc = dpf.core.GenericDataContainer(server=server_clayer)
     gdc.set_property("n", 1)
@@ -1465,7 +1463,6 @@ def deep_copy_using_operator(dpf_entity, server, stream_type=1):
     return str_out
 
 
-@conftest.raises_for_servers_version_under("8.0")
 def test_connect_get_non_ascii_string_bytes(server_type):
     stream_type = 1
     str = "\N{GREEK CAPITAL LETTER DELTA}"
@@ -1480,9 +1477,6 @@ def test_connect_get_non_ascii_string(server_type):
     assert str == str_out
 
 
-@pytest.mark.skipif(
-    not SERVERS_VERSION_GREATER_THAN_OR_EQUAL_TO_8_0, reason="Available for servers >=8.0"
-)
 def test_deep_copy_non_ascii_string(server_type):
     str = "\N{GREEK CAPITAL LETTER DELTA}"
     str_out = dpf.core.core._deep_copy(str, server_type)
@@ -1598,6 +1592,58 @@ def test_operator_id(server_type):
         assert op.id not in ids
 
         ids.add(op.id)
+
+
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
+def test_operator_status_and_invalidate(server_type):
+    op = ops.utility.forward(any1=1, server=server_type)
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+    op.run()
+    assert op.status == dpf.core.OperatorStatus.up_to_date
+
+    op.invalidate()
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
+def test_operator_status_failed_until_invalidated(server_type):
+    data_sources = dpf.core.DataSources(server=server_type)
+    data_sources.set_result_file_path("does_not_exist.rst")
+    op = ops.result.displacement(data_sources=data_sources, server=server_type)
+    with pytest.raises(Exception):
+        op.run()
+    assert op.status == dpf.core.OperatorStatus.failed
+
+    op.run()
+    assert op.status == dpf.core.OperatorStatus.failed
+
+    op.invalidate()
+    assert op.status == dpf.core.OperatorStatus.not_up_to_date
+
+
+@conftest.raises_for_servers_version_under("2027.2.0pre0")
+@pytest.mark.parametrize(
+    "evaluate",
+    [
+        lambda op: op.run(force_recompute=True),
+        lambda op: op.eval(force_recompute=True),
+        lambda op: op.get_output(0, dpf.core.types.field, force_recompute=True),
+        lambda op: op.outputs.field(force_recompute=True),
+    ],
+    ids=["run", "eval", "get_output", "outputs"],
+)
+def test_operator_force_recompute(server_type, evaluate):
+    field = dpf.core.fields_factory.create_scalar_field(num_entities=3, server=server_type)
+    field.data = [1.0, 2.0, 3.0]
+    op = ops.math.scale(field=field, weights=2.0, server=server_type)
+    op.run()
+
+    field.data = [10.0, 20.0, 30.0]
+    assert np.allclose(op.outputs.field().data, [2.0, 4.0, 6.0])
+
+    evaluate(op)
+    assert np.allclose(op.outputs.field().data, [20.0, 40.0, 60.0])
 
 
 def test_operator_find_outputs_corresponding_pins_any(server_type):

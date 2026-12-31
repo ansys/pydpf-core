@@ -26,7 +26,7 @@ import warnings
 
 import numpy as np
 
-from ansys.dpf.core import errors, scoping, server as server_module
+from ansys.dpf.core import scoping, server as server_module
 from ansys.dpf.core.common import _get_size_of_list, locations
 from ansys.dpf.core.field_base import _FieldBase
 from ansys.dpf.core.field_definition import FieldDefinition
@@ -100,10 +100,6 @@ class CustomTypeField(_FieldBase):
     >>> float_field = dpf.CustomTypeField(unitary_type=np.float32)
     >>> float_field.is_of_type(np.float32)
     True
-
-    Notes
-    -----
-    Class available with server's version starting at 5.0 (Ansys 2023R1).
     """
 
     def __init__(
@@ -117,8 +113,6 @@ class CustomTypeField(_FieldBase):
         self._server = server_module.get_or_create_server(
             field._server if isinstance(field, CustomTypeField) else server
         )
-        if field is None and not self._server.meet_version("5.0"):
-            raise errors.DpfVersionNotSupported("5.0")
         if unitary_type is not None:
             self._type = np.dtype(unitary_type)
             try:
@@ -345,10 +339,7 @@ class CustomTypeField(_FieldBase):
 
         except NotImplementedError:
             data = self._api.cscustom_type_field_get_entity_data(self, index)
-        n_comp = self.component_count
-        if n_comp != 1 and data.size != 0:
-            data.shape = (data.size // n_comp, n_comp)
-        return data
+        return self._split_components(data)
 
     def get_entity_data_by_id(self, id):
         """Return the array corresponding to the data of a given entity id.
@@ -388,10 +379,7 @@ class CustomTypeField(_FieldBase):
             if index < 0:
                 raise ValueError(f"The ID {id} must be greater than 0.")
             data = self.get_entity_data(index)
-        n_comp = self.component_count
-        if n_comp != 1 and data.size != 0:
-            data.shape = (data.size // n_comp, n_comp)
-        return data
+        return self._split_components(data)
 
     def append(self, data, scopingid):
         """Append data to the api instance."""
@@ -422,10 +410,7 @@ class CustomTypeField(_FieldBase):
             data = dpf_array.DPFArray(vec) if np_array else dpf_array.DPFArray(vec).tolist()
         except NotImplementedError:
             data = self._api.cscustom_type_field_get_data(self, np_array)
-        n_comp = self.component_count
-        if np_array and n_comp != 1 and data.size != 0:
-            data.shape = (data.size // n_comp, n_comp)
-        return data
+        return self._split_components(data) if np_array else data
 
     def _set_data(self, data):
         if isinstance(data, (np.ndarray, np.generic)):

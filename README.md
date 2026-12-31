@@ -69,7 +69,7 @@ For the compatibility between PyDPF-Core and Ansys, see
 [Compatibility](https://dpf.docs.pyansys.com/version/stable/getting_started/compatibility.html) in
 the PyDPF-Core documentation.
 
-To use PyDPF-Core with the standalone ``ansys-dpf-server`` server package 8.0 or later; or with Ansys 2024 R1 or later, install the latest version with this command:
+To use PyDPF-Core with the standalone ``ansys-dpf-server`` server package 9.0 or later; or with Ansys 2025 R1 or later, install the latest version with this command:
 
 ```con
    pip install ansys-dpf-core
@@ -176,7 +176,7 @@ remote or local DPF instance, use the ``connect_to_server`` method:
 
 ```pycon
 >>> from ansys.dpf import core as dpf
->>> dpf.connect_to_server(ip='10.0.0.22', port=50054)
+>>> dpf.connect_to_server(ip="10.0.0.22", port=50054)
 ```
 
 Once connected, this connection remains for the duration of the

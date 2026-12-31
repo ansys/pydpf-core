@@ -93,22 +93,19 @@ class OperatorGRPCAPI(operator_abstract_api.OperatorAbstractAPI):
 
     @staticmethod
     def operator_connect_string_with_size(op, pin, value, size):
-        if op._server.meet_version("8.0"):
-            from ansys.grpc.dpf import operator_pb2, base_pb2
-            request = operator_pb2.ArrayUpdateRequest()
-            request.op.CopyFrom(op._internal_obj)
-            request.pin = pin
-            request.type = base_pb2.Type.Value("STRING")
-            metadata = [("size_bytes", f"{size.val.value}")]
-            _get_stub(op._server).UpdateStreamed(
-                grpc_stream_helpers._data_chunk_yielder(
-                    request,
-                    value,
-                    set_array=_set_array_to_request
-                ),
-                metadata=metadata)
-        else:
-            OperatorGRPCAPI.operator_connect_string(op, pin, value)
+        from ansys.grpc.dpf import operator_pb2, base_pb2
+        request = operator_pb2.ArrayUpdateRequest()
+        request.op.CopyFrom(op._internal_obj)
+        request.pin = pin
+        request.type = base_pb2.Type.Value("STRING")
+        metadata = [("size_bytes", f"{size.val.value}")]
+        _get_stub(op._server).UpdateStreamed(
+            grpc_stream_helpers._data_chunk_yielder(
+                request,
+                value,
+                set_array=_set_array_to_request
+            ),
+            metadata=metadata)
 
 
     @staticmethod
@@ -180,8 +177,6 @@ class OperatorGRPCAPI(operator_abstract_api.OperatorAbstractAPI):
 
     @staticmethod
     def operator_connect_time_freq_support(op, pin, support):
-        if not op._server.meet_version("3.0"):
-            raise errors.DpfVersionNotSupported("3.0")
         request = OperatorGRPCAPI.update_init(op, pin)
         request.time_freq_support.CopyFrom(support._internal_obj)
         OperatorGRPCAPI.update(op, request)
@@ -352,20 +347,15 @@ class OperatorGRPCAPI(operator_abstract_api.OperatorAbstractAPI):
 
     @staticmethod
     def operator_getoutput_string_with_size(op, iOutput, size):
-        if op._server.meet_version("8.0"):
-            from ansys.grpc.dpf import operator_pb2
-            request = operator_pb2.OperatorEvaluationRequest()
-            request.op.CopyFrom(op._internal_obj)
-            request.pin = iOutput
-            service = _get_stub(op._server).GetStreamed(request)
-            dtype = np.byte
-            out = grpc_stream_helpers._data_get_chunk_(dtype, service, True, get_array=lambda chunk: chunk.array.array)
-            size.val = out.size
-            return bytes(out)
-        else:
-            out = OperatorGRPCAPI.operator_getoutput_string(op, iOutput, size)
-            size.val = out.size
-            return out
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.OperatorEvaluationRequest()
+        request.op.CopyFrom(op._internal_obj)
+        request.pin = iOutput
+        service = _get_stub(op._server).GetStreamed(request)
+        dtype = np.byte
+        out = grpc_stream_helpers._data_get_chunk_(dtype, service, True, get_array=lambda chunk: chunk.array.array)
+        size.val = out.size
+        return bytes(out)
 
     @staticmethod
     def operator_getoutput_int(op, iOutput):
@@ -497,3 +487,24 @@ class OperatorGRPCAPI(operator_abstract_api.OperatorAbstractAPI):
             out = out.result()
         else:
             out = _get_stub(op._server).Get(request)
+
+    @staticmethod
+    def operator_status(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.GetStatusRequest()
+        request.op.CopyFrom(op._internal_obj)
+        return _get_stub(op._server).GetStatus(request).status
+
+    @staticmethod
+    def operator_get_status(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.GetStatusRequest()
+        request.op.CopyFrom(op._internal_obj)
+        return _get_stub(op._server).GetStatus(request).status
+
+    @staticmethod
+    def operator_invalidate(op):
+        from ansys.grpc.dpf import operator_pb2
+        request = operator_pb2.InvalidateRequest()
+        request.op.CopyFrom(op._internal_obj)
+        _get_stub(op._server).Invalidate(request)

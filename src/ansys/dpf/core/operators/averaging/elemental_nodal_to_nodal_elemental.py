@@ -36,11 +36,11 @@ class elemental_nodal_to_nodal_elemental(Operator):
     Outputs
     -------
     field: Field
-        Nodal elemental field containing one record for each connected element at each selected node.
+        Nodal elemental field containing the records contributed by each connected element at each selected node.
     node_scoping: Scoping
-        Nodal scoping aligned with output field records.
+        Nodal scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.
     element_scoping: Scoping
-        Elemental scoping aligned with output field records.
+        Elemental scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.
 
     Examples
     --------
@@ -106,19 +106,19 @@ computed on a given node’s scoping.
                     name="field",
                     type_names=["field"],
                     optional=False,
-                    document=r"""Nodal elemental field containing one record for each connected element at each selected node.""",
+                    document=r"""Nodal elemental field containing the records contributed by each connected element at each selected node.""",
                 ),
                 1: PinSpecification(
                     name="node_scoping",
                     type_names=["scoping"],
                     optional=False,
-                    document=r"""Nodal scoping aligned with output field records.""",
+                    document=r"""Nodal scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.""",
                 ),
                 2: PinSpecification(
                     name="element_scoping",
                     type_names=["scoping"],
                     optional=False,
-                    document=r"""Elemental scoping aligned with output field records.""",
+                    document=r"""Elemental scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.""",
                 ),
             },
         )
@@ -271,7 +271,7 @@ class OutputsElementalNodalToNodalElemental(_Outputs):
     def field(self) -> Output[Field]:
         r"""Allows to get field output of the operator
 
-        Nodal elemental field containing one record for each connected element at each selected node.
+        Nodal elemental field containing the records contributed by each connected element at each selected node.
 
         Returns
         -------
@@ -291,7 +291,7 @@ class OutputsElementalNodalToNodalElemental(_Outputs):
     def node_scoping(self) -> Output[Scoping]:
         r"""Allows to get node_scoping output of the operator
 
-        Nodal scoping aligned with output field records.
+        Nodal scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.
 
         Returns
         -------
@@ -311,7 +311,7 @@ class OutputsElementalNodalToNodalElemental(_Outputs):
     def element_scoping(self) -> Output[Scoping]:
         r"""Allows to get element_scoping output of the operator
 
-        Elemental scoping aligned with output field records.
+        Elemental scoping with one entry per output record for fields mixing layouts or holding several plies, otherwise one entry per node-element contribution.
 
         Returns
         -------

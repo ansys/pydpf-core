@@ -5,7 +5,7 @@ requires = ["hatchling"]
 [project]
 # Check https://setuptools.pypa.io/en/stable/userguide/quickstart.html for all available sections
 name = "ansys-dpf-core"
-version = "0.16.2.dev0"
+version = "0.17.0.dev0"
 description = "Data Processing Framework - Python Core "
 readme = "README.md"
 requires-python = ">=3.10, <4"
@@ -46,8 +46,7 @@ graphics = [
     "ansys-tools-visualization-interface>=0.13.0",
     "vtk!=9.4.0",
     # Animations
-    "imageio",
-    "imageio==2.38.0"
+    "imageio>=2.38.0",
 ]
 
 plotting = [
@@ -90,14 +89,14 @@ doc = [
   "enum-tools[sphinx]==0.13.0",
   "graphviz==0.21",
   "imageio==2.38.0",
-  "imageio-ffmpeg==0.6.0",
+  "imageio-ffmpeg==0.8.2",
   "jupyter_sphinx==0.5.3",
-  "pdf2image==1.17.0",
+  "pdf2image==1.17.1",
   "nbsphinx==0.9.8",
   "pypandoc==1.17",
   "pytest-sphinx==0.7.1",
   "pyvista[jupyter]==0.49.0",
-  "quarto-cli==1.10.19",
+  "quarto-cli==1.11.10",
   "sphinx==8.2.3 ; python_version >= '3.11'",
   "sphinx==8.1.3 ; python_version < '3.11'",
   "sphinx-copybutton==0.5.2",
@@ -112,15 +111,15 @@ doc = [
 ]
 test = [
   "ansys-platform-instancemanagement==1.2.0",
-  "ansys-tools-common==0.5.3",
+  "ansys-tools-common==0.5.4",
   "ansys-tools-visualization-interface>=0.13.0",
   "coverage==7.16.2",
   "graphviz==0.21",
   "imageio==2.38.0",
-  "imageio-ffmpeg==0.6.0",
+  "imageio-ffmpeg==0.8.2",
   "jinja2==3.1.6",
   "pypandoc_binary==1.17",
-  "pytest==9.1.1",
+  "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-order==1.5.0",
   "pytest-rerunfailures==16.7",
@@ -140,9 +139,9 @@ install = [
   "importlib-metadata==9.0.1",
   "numpy==2.4.1 ; python_version >= '3.11'",
   "numpy==2.2.6 ; python_version < '3.11'",
-  "packaging==26.3",
+  "packaging==26.4",
   "psutil==7.2.2",
-  "tqdm==4.70.1"
+  "tqdm==4.70.2"
 ]
 operator_doc = [
   "jinja2==3.1.6"
@@ -163,6 +162,7 @@ Tracker = "https://github.com/ansys/pydpf-core/issues"
 dpf_generate_operators_doc = "ansys.dpf.core.documentation.generate_operators_doc:run_with_args"
 dpf_generate_operators_doc_legacy = "ansys.dpf.core.documentation.build_operators_html_doc:run_with_args"
 dpf_generate_operators = "ansys.dpf.core.operators.build:run_with_args"
+dpf_generate_homogeneity = "ansys.dpf.core.operators.build_homogeneity:run_with_args"
 
 [project.entry-points.pyinstaller40]
 hook-dirs = "ansys.dpf._pyinstaller:_get_hook_dirs"
@@ -222,6 +222,9 @@ combine-as-imports = true
 force-sort-within-sections = true
 known-first-party = ["ansys"]
 
+[tool.ruff.lint.pylint]
+max-positional-args = 12
+
 [tool.coverage.run]
 source = ["ansys.dpf.core"]
 patch = ["subprocess"]
@@ -242,6 +245,25 @@ path = ".ci/build_wheel.py"
 
 [tool.pytest]
 #filterwarnings = ['ignore:Use explicit output-to-input connections:DeprecationWarning']
+filterwarnings = ['error:Setting the shape on a NumPy array:DeprecationWarning:ansys\.dpf']
 norecursedirs = ["*"]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
 markers = ["slow: mark a test as slow."]
+
+[tool.towncrier]
+directory = "doc/source/changelog"
+filename = "doc/source/changelog.rst"
+start_string = ".. towncrier release notes start\n"
+template = "doc/source/changelog/template"
+title_format = "`{version} <https://github.com/ansys/pydpf-core/releases/tag/v{version}>`_ - {project_date}"
+issue_format = "`#{issue} <https://github.com/ansys/pydpf-core/pull/{issue}>`_"
+type = [
+  { directory = "breaking", name = "Breaking", showcontent = true },
+  { directory = "added", name = "Added", showcontent = true },
+  { directory = "fixed", name = "Fixed", showcontent = true },
+  { directory = "documentation", name = "Documentation", showcontent = true },
+  { directory = "dependencies", name = "Dependencies", showcontent = true },
+  { directory = "maintenance", name = "Maintenance", showcontent = true },
+  { directory = "miscellaneous", name = "Miscellaneous", showcontent = true },
+  { directory = "test", name = "Test", showcontent = true },
+]
